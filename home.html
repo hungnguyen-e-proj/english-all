@@ -78,10 +78,10 @@
 
     function cleanSentence(str) {
         return str.toLowerCase()
-            .replace(/[.,!?;:'"’→]/g, " ")
+            .replace(/'/g, " ")
             .replace(/\bwon t\b/g, "will not")
-            .replace(/\bdoesn t\b/g, "does not")
-            .replace(/\bdon t\b/g, "do not")
+            .replace(/\bdoesn't\b/g, "does not")
+            .replace(/\bdon't\b/g, "do not")
             .replace(/\s+/g, " ")
             .trim();
     }
@@ -99,11 +99,16 @@
             "do not study hard you will not pass the final exam",
             "if you do not study hard you will not pass the exam",
             "do not study hard you will not pass the exam"
+            "you will pas the final exam if you study hard"
         ];
 
         var valid10 = [
             "if it does not rain she will hang out with her friends",
-            "does not rain she will hang out with her friends"
+            "does not rain she will hang out with her friends",
+            "she will hang out with her friends if it does not rain",
+            "if it rains she will not hang out with her friends",
+            "rains she will not hang out with her friends",
+            "she will not hang out with her friends if it rains"
         ];
 
         var p9 = valid9.indexOf(s9) !== -1 ? 1.0 : 0.0;
