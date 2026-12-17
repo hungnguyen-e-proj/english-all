@@ -30,7 +30,7 @@
 <div class="card">
     <div id="login-screen">
         <h1>ENGLISH 8 – ONLINE TEST</h1>
-        <p style="color:#555; font-size:15px;">• Thời gian làm bài: <strong>8 phút</strong> (Part 1 & Part 2 – Thang điểm 10).<br>• Lưu ý: Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong>.</p>
+        <p style="color:#555; font-size:15px;">• Thời gian làm bài: <strong>10 phút</strong> (Part 1 & Part 2 – Thang điểm 10).<br>• Lưu ý: Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong>.</p>
         <label><strong>Họ và tên học sinh:</strong></label>
         <input type="text" id="st-name" placeholder="Ví dụ: Nguyễn Văn An">
         <label><strong>Lớp:</strong></label>
@@ -41,7 +41,7 @@
     <div id="test-screen" class="hidden">
         <div class="top-bar">
             <span id="st-info" style="font-weight:bold; color:#333;"></span>
-            <span class="timer" id="timer">⏱ 8:00</span>
+            <span class="timer" id="timer">⏱ 10:00</span>
         </div>
         <div id="quiz-body"></div>
         <button class="btn" id="submit-btn" onclick="submitTest(false)">NỘP BÀI & GỬI ĐIỂM ✔</button>
@@ -60,7 +60,7 @@
     var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8_MsJTPaSFw2YyT3qiHTkjeD6j_ng5A7YZOkQoWs/dev";
     var STORAGE_KEY = "Quiz-e8-u6-home";
 
-    var TOTAL_TIME = 480;
+    var TOTAL_TIME = 600;
     var timeLeft = TOTAL_TIME;
     var timerId = null;
     var userChoices = {};
