@@ -30,7 +30,7 @@
 <div class="card">
     <div id="login-screen">
         <h1>ENGLISH 8 – ONLINE TEST</h1>
-        <p style="color:#555; font-size:15px;">• Thời gian làm bài: <strong>10 phút</strong> (Part 1 & Part 2 – Thang điểm 10).<br>• Lưu ý: Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong>.</p>
+        <p style="color:#555; font-size:15px;">• Thời gian làm bài: <strong>8 phút</strong> (Part 1 & Part 2 – Thang điểm 10).<br>• Lưu ý: Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong>.</p>
         <label><strong>Họ và tên học sinh:</strong></label>
         <input type="text" id="st-name" placeholder="Ví dụ: Nguyễn Văn An">
         <label><strong>Lớp:</strong></label>
@@ -41,7 +41,7 @@
     <div id="test-screen" class="hidden">
         <div class="top-bar">
             <span id="st-info" style="font-weight:bold; color:#333;"></span>
-            <span class="timer" id="timer">⏱ 10:00</span>
+            <span class="timer" id="timer">⏱ 8:00</span>
         </div>
         <div id="quiz-body"></div>
         <button class="btn" id="submit-btn" onclick="submitTest(false)">NỘP BÀI & GỬI ĐIỂM ✔</button>
@@ -57,10 +57,10 @@
 </div>
 
 <script>
-    // DÁN ĐƯỜNG LINK WEB APP URL CỦA GOOGLE SHEETS VÀO DƯỚI ĐÂY:
-    var GOOGLE_SCRIPT_URL = "DAN_LINK_GOOGLE_APPS_SCRIPT_CUA_BAN_VAO_DAY";
+    var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8_MsJTPaSFw2YyT3qiHTkjeD6j_ng5A7YZOkQoWs/dev";
+    var STORAGE_KEY = "Quiz-e8-u6-home";
 
-    var TOTAL_TIME = 600;
+    var TOTAL_TIME = 480;
     var timeLeft = TOTAL_TIME;
     var timerId = null;
     var userChoices = {};
@@ -76,7 +76,6 @@
         { id: 8, q: "8. ________ you hurry up, you will miss the last bus to the city centre.", opts: ["A. If", "B. When", "C. Unless", "D. Because"], ans: 2 }
     ];
 
-    // HÀM CHUẨN HÓA CÂU VIẾT CỦA HỌC SINH ĐỂ CHẤM TỰ ĐỘNG CHÍNH XÁC
     function cleanSentence(str) {
         return str.toLowerCase()
             .replace(/[.,!?;:'"’→]/g, " ")
@@ -91,7 +90,6 @@
         var s9 = cleanSentence(q9Raw);
         var s10 = cleanSentence(q10Raw);
 
-        // Chấp nhận HS gõ cả câu hoặc chỉ gõ phần tiếp theo sau "If you..."
         var valid9 = [
             "if you study hard you will pass the final exam",
             "study hard you will pass the final exam",
@@ -114,7 +112,7 @@
     }
 
     window.onload = function() {
-        var saved = localStorage.getItem("eng8_test_v2_submitted");
+        var saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
             showDoneScreen(JSON.parse(saved));
         }
@@ -167,52 +165,55 @@
         document.getElementById("test-screen").classList.add("hidden");
         document.getElementById("done-screen").classList.remove("hidden");
         document.getElementById("done-msg").innerHTML = "Học sinh: <strong>" + data.name + "</strong> – Lớp: <strong>" + data.className + "</strong>";
-document.getElementById("score-display").innerText = data.totalScore + " / 10.0 điểm";
-document.getElementById("sub-score-display").innerHTML =
-"• Trắc nghiệm (Câu 1–8): " + data.mcqScore + " / 8.0đ
-" +
-"• Tự luận (Câu 9–10): " + data.writtenScore + " / 2.0đ (Câu 9: " + data.p9 + "đ | Câu 10: " + data.p10 + "đ)";
-}
-function submitTest(isAuto) {
-clearInterval(timerId);
-var btn = document.getElementById("submit-btn");
-btn.disabled = true;
-btn.innerText = "Đang chấm điểm & gửi kết quả...";
-var correctMcq = 0;
-var detailList = [];
-var letters = ["A", "B", "C", "D"];
-for (var i = 0; i < mcqs.length; i++) {
-var q = mcqs[i];
-var chosen = userChoices[q.id];
-if (chosen === q.ans) correctMcq++;
-detailList.push("Q" + q.id + ":" + (chosen !== undefined ? letters[chosen] : "Trống"));
-}
-var q9Text = document.getElementById("ans-9").value.trim();
-var q10Text = document.getElementById("ans-10").value.trim();
-var wRes = gradeWritten(q9Text, q10Text);
-var finalTotal = (correctMcq + wRes.totalWritten).toFixed(1);
-var payload = {
-name: document.getElementById("st-name").value.trim(),
-className: document.getElementById("st-class").value.trim(),
-totalScore: finalTotal,
-mcqScore: correctMcq.toFixed(1),
-writtenScore: wRes.totalWritten.toFixed(1),
-p9: wRes.p9.toFixed(1),
-p10: wRes.p10.toFixed(1),
-q9: (q9Text || "(Trống)") + " [" + wRes.p9 + "đ]",
-q10: (q10Text || "(Trống)") + " [" + wRes.p10 + "đ]",
-details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", ")
-};
-localStorage.setItem("eng8_test_v2_submitted", JSON.stringify(payload));
-fetch(GOOGLE_SCRIPT_URL, {
-method: "POST",
-mode: "no-cors",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify(payload)
-}).finally(function() {
-showDoneScreen(payload);
-});
-}
+        document.getElementById("score-display").innerText = data.totalScore + " / 10.0 điểm";
+        document.getElementById("sub-score-display").innerHTML = "• Trắc nghiệm (Câu 1–8): " + data.mcqScore + " / 8.0đ<br>• Tự luận (Câu 9–10): " + data.writtenScore + " / 2.0đ (Câu 9: " + data.p9 + "đ | Câu 10: " + data.p10 + "đ)";
+    }
+
+    function submitTest(isAuto) {
+        clearInterval(timerId);
+        var btn = document.getElementById("submit-btn");
+        btn.disabled = true;
+        btn.innerText = "Đang chấm điểm & gửi kết quả...";
+
+        var correctMcq = 0;
+        var detailList = [];
+        var letters = ["A", "B", "C", "D"];
+        for (var i = 0; i < mcqs.length; i++) {
+            var q = mcqs[i];
+            var chosen = userChoices[q.id];
+            if (chosen === q.ans) correctMcq++;
+            detailList.push("Q" + q.id + ":" + (chosen !== undefined ? letters[chosen] : "Trống"));
+        }
+
+        var q9Text = document.getElementById("ans-9").value.trim();
+        var q10Text = document.getElementById("ans-10").value.trim();
+        var wRes = gradeWritten(q9Text, q10Text);
+        var finalTotal = (correctMcq + wRes.totalWritten).toFixed(1);
+
+        var payload = {
+            name: document.getElementById("st-name").value.trim(),
+            className: document.getElementById("st-class").value.trim(),
+            totalScore: finalTotal,
+            mcqScore: correctMcq.toFixed(1),
+            writtenScore: wRes.totalWritten.toFixed(1),
+            p9: wRes.p9.toFixed(1),
+            p10: wRes.p10.toFixed(1),
+            q9: (q9Text || "(Trống)") + " [" + wRes.p9 + "đ]",
+            q10: (q10Text || "(Trống)") + " [" + wRes.p10 + "đ]",
+            details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", ")
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        }).finally(function() {
+            showDoneScreen(payload);
+        });
+    }
 </script>
 </body>
 </html>
