@@ -46,7 +46,6 @@
         <div id="quiz-body"></div>
         <button class="btn" id="submit-btn" onclick="submitTest(false)">NỘP BÀI & GỬI ĐIỂM ✔</button>
     </div>
-
     <div id="done-screen" class="result-box hidden">
         <h1 style="color:#137333;">✔ ĐÃ NỘP BÀI THÀNH CÔNG!</h1>
         <p id="done-msg"></p>
@@ -65,7 +64,6 @@
     var timeLeft = TOTAL_TIME;
     var timerId = null;
     var userChoices = {};
-
     var mcqs = [
         { part: "PART 1: PRONUNCIATION & VOCABULARY (5.0 pts)", id: 1, q: "1. Choose the word whose underlined part is pronounced differently.", opts: ["A. <u>br</u>idge", "B. <u>br</u>other", "C. <u>pr</u>ogram", "D. <u>br</u>eakfast"], ans: 2 },
         { id: 2, q: "2. Choose the word whose underlined part is pronounced differently.", opts: ["A. <u>pr</u>epare", "B. <u>pr</u>actice", "C. <u>br</u>illiant", "D. <u>pr</u>esent"], ans: 2 },
@@ -178,7 +176,6 @@
         var isQ10Right = parseFloat(data.p10) > 0;
         var raw9 = (data.q9 || "(Trống)").replace(/\s*\[.*?\]$/, "");
         var raw10 = (data.q10 || "(Trống)").replace(/\s*\[.*?\]$/, "");
-
         var reviewHtml = '<div style="font-weight:bold; color:#1a73e8; margin-bottom:8px;">CHI TIẾT PHẦN TỰ LUẬN (II. REWRITE):</div>';
 
         // Câu 9
