@@ -144,7 +144,7 @@
     var testParts = [
         {
             title: "PART 1: PRONUNCIATION & VOCABULARY (5.0 pts)",
-            timeLimit: 70,
+            timeLimit: 300,
             items: [
                 { type: "section", text: "Choose the best option (A, B, C, or D) to complete each sentence." },
                 { id: 1, type: "mcq", q: "1. Choose the word whose underlined part is pronounced differently.", options: ["A. <b><u>br</u></b>idge", "B. <b><u>br</u></b>other", "C. <b><u>pr</u></b>ogram", "D. <b><u>br</u></b>eakfast"] },
@@ -156,7 +156,7 @@
         },
         {
             title: "PART 2: GRAMMAR & WRITING (5.0 pts)",
-            timeLimit: 240,
+            timeLimit: 300,
             items: [
                 { type: "section", text: "I. Choose the best answer (A, B, C, or D) to complete each sentence." },
                 { id: 6, type: "mcq", q: "6. I think people ________ more robots to do housework in the future.", options: ["A. use", "B. will use", "C. used", "D. are using"] },
@@ -177,7 +177,7 @@
     };
 
     var currentPartIndex = 0;
-    var timeLeft = 240;
+    var timeLeft = 300;
     var timerInterval = null;
 
     function createDiv(cls, html) {
