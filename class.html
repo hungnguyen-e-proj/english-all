@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ENGLISH 8 – PROGRESS TEST (PPT SLIDE)</title>
+    <title>ENGLISH 8 – PROGRESS TEST (TV SLIDE)</title>
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        html, body { background-color: #111; margin: 0; padding: 0; width: 100vw; height: 100dvh; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        html, body { background-color: #000; margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
 
-        /* Khung slide luôn bung khít 100% màn hình đang hiển thị */
+        /* Khung slide bung kín 100% màn hình TV/điện thoại */
         .container {
             background: #fff;
             width: 100vw;
             height: 100dvh;
-            padding: 8px 18px;
+            padding: 8px 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -21,40 +21,46 @@
         }
 
         u { font-weight: bold; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
-        .center-box { text-align: center; padding: 12px; margin: auto; max-width: 850px; }
-        h1 { color: #1a73e8; margin: 0 0 10px 0; font-size: 26px; letter-spacing: 0.5px; }
+        .center-box { text-align: center; padding: 15px; margin: auto; max-width: 850px; }
+        h1 { color: #1a73e8; margin: 0 0 10px 0; font-size: 26px; }
         p { color: #333; font-size: 16px; line-height: 1.45; margin: 6px 0; }
 
-        .btn { background-color: #1a73e8; color: white; border: none; padding: 10px 28px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: bold; margin: 5px; touch-action: manipulation; }
+        .btn { background-color: #1a73e8; color: white; border: none; padding: 12px 30px; font-size: 17px; border-radius: 6px; cursor: pointer; font-weight: bold; margin: 5px; touch-action: manipulation; }
         .btn:active { background-color: #1557b0; transform: scale(0.98); }
         .btn-secondary { background-color: #5f6368; font-size: 13px; padding: 5px 14px; margin: 0; }
         .btn-fullscreen { background-color: #f1f3f4; color: #3c4043; border: 1px solid #dadce0; padding: 3px 8px; font-size: 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
 
-        #quiz-screen { display: flex; flex-direction: column; height: 100%; justify-content: space-between; overflow: hidden; }
+        #quiz-screen { display: flex; flex-direction: column; width: 100%; height: 100%; justify-content: space-between; overflow: hidden; }
 
-        /* Thanh tiêu đề slide gọn nhẹ */
+        /* Thanh tiêu đề trên cùng */
         .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1a73e8; padding-bottom: 4px; margin-bottom: 4px; flex-shrink: 0; }
-        .part-title { font-weight: bold; color: #1a73e8; font-size: 16px; text-transform: uppercase; }
+        .part-title { font-weight: bold; color: #1a73e8; font-size: 15.5px; text-transform: uppercase; }
         .header-controls { display: flex; align-items: center; gap: 6px; }
-        .timer { background-color: #e8f0fe; color: #1a73e8; padding: 2px 12px; border-radius: 15px; font-weight: bold; font-size: 16px; border: 1.5px solid #1a73e8; }
+        .timer { background-color: #e8f0fe; color: #1a73e8; padding: 2px 12px; border-radius: 15px; font-weight: bold; font-size: 15.5px; border: 1.5px solid #1a73e8; }
         .timer.warning { background-color: #fce8e6; color: #d93025; border-color: #d93025; animation: blink 1s infinite; }
         @keyframes blink { 50% { opacity: 0.5; } }
 
-        /* Vùng nội dung câu hỏi tự động co giãn vừa khít chiều cao TV */
-        #questions-wrapper { flex: 1; position: relative; overflow: hidden; width: 100%; display: flex; align-items: center; }
-        #questions-container { width: 100%; transform-origin: top left; }
+        /* Vùng câu hỏi tự động dàn đều 100% chiều ngang và dọc */
+        #questions-container {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            overflow: hidden;
+        }
 
-        .section-heading { font-weight: bold; color: #1a73e8; font-size: 13.5px; margin: 3px 0; background: #e8f0fe; padding: 3px 8px; border-left: 3.5px solid #1a73e8; }
-        .question-block { margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px dashed #ddd; }
-        .question-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .question-text { font-size: 14.5px; font-weight: 600; color: #111; margin-bottom: 3px; line-height: 1.25; }
-        .rewrite-prompt { font-size: 14px; color: #222; margin-top: 2px; padding-left: 10px; }
+        .section-heading { font-weight: bold; color: #1a73e8; font-size: 13px; background: #e8f0fe; padding: 3px 8px; border-left: 3.5px solid #1a73e8; }
+        .question-block { border-bottom: 1px dashed #ddd; padding-bottom: 3px; }
+        .question-block:last-child { border-bottom: none; padding-bottom: 0; }
+        .question-text { font-size: 14px; font-weight: 600; color: #111; margin-bottom: 3px; line-height: 1.2; }
+        .rewrite-prompt { font-size: 13.5px; color: #222; padding-left: 10px; }
 
-        /* 4 đáp án xếp ngang 1 hàng chuẩn slide PPT */
-        .options-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-        .option-item { padding: 4px 8px; border: 1px solid #dadce0; border-radius: 5px; font-size: 14px; background-color: #fafafa; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* Dàn 4 đáp án thành 4 cột đều nhau hết chiều ngang màn hình */
+        .options-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+        .option-item { padding: 4px 8px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13.5px; background-color: #fafafa; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .option-item.correct-answer { background-color: #e6f4ea; border: 1.5px solid #137333; color: #137333; font-weight: bold; }
-        .written-answer-key { margin-top: 3px; padding: 3px 8px; background-color: #e6f4ea; border: 1.5px solid #137333; color: #137333; font-weight: bold; font-size: 13.5px; border-radius: 5px; }
+        .written-answer-key { margin-top: 2px; padding: 3px 8px; background-color: #e6f4ea; border: 1.5px solid #137333; color: #137333; font-weight: bold; font-size: 13px; border-radius: 4px; }
 
         .footer-bar { margin-top: 3px; padding-top: 3px; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
         .footer-note { color: #666; font-size: 12px; }
@@ -71,7 +77,7 @@
         Time limit: <strong>05 minutes for PART 1</strong> &amp; <strong>05 minutes for PART 2</strong>.</p>
         <br>
         <button type="button" class="btn" onclick="startPresentation()">▶ START SLIDE</button>
-        <button type="button" class="btn btn-secondary" style="padding:10px 18px; font-size:15px;" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+        <button type="button" class="btn btn-secondary" style="padding:12px 20px; font-size:15px;" onclick="toggleFullscreen()">⛶ Fullscreen</button>
     </div>
 
     <div id="quiz-screen" class="hidden">
@@ -82,9 +88,7 @@
                 <button type="button" class="btn-fullscreen" onclick="toggleFullscreen()">⛶</button>
             </div>
         </div>
-        <div id="questions-wrapper">
-            <div id="questions-container"></div>
-        </div>
+        <div id="questions-container"></div>
         <div class="footer-bar">
             <span class="footer-note">* Write your answers clearly on your answer sheet.</span>
             <div id="action-buttons"></div>
@@ -96,7 +100,7 @@
         <p>Please put your pens down and hand in your answer sheets.</p>
         <br>
         <button type="button" class="btn" onclick="showAnswerKey(0)">👁 Show Answer Key</button>
-        <button type="button" class="btn btn-secondary" style="padding:10px 18px; font-size:15px;" onclick="location.reload()">↺ Restart</button>
+        <button type="button" class="btn btn-secondary" style="padding:12px 20px; font-size:15px;" onclick="location.reload()">↺ Restart</button>
     </div>
 </div>
 
@@ -155,9 +159,9 @@
     ];
 
     var ANSWER_KEY = {
-1: 2, 2: 2, 3: 1, 4: 0, 5: 2,
-6: 1, 7: 0, 8: 2,
-9: "✔ If you study hard, you will pass the final exam.",
+        1: 2, 2: 2, 3: 1, 4: 0, 5: 2,
+        6: 1, 7: 0, 8: 2,
+        9: "✔ If you study hard, you will pass the final exam.",
 10: "✔ If it doesn't rain, she will hang out with her friends."
 };
 var currentPartIndex = 0;
@@ -169,24 +173,6 @@ el.className = cls;
 el.innerHTML = html;
 return el;
 }
-function fitContentToScreen() {
-var wrapper = document.getElementById("questions-wrapper");
-var container = document.getElementById("questions-container");
-if (!wrapper || !container) return;
-container.style.transform = "none";
-container.style.width = "100%";
-var availHeight = wrapper.clientHeight;
-var contentHeight = container.scrollHeight;
-if (contentHeight > availHeight && availHeight > 0) {
-var scale = availHeight / contentHeight;
-container.style.transform = "scale(" + scale + ")";
-container.style.width = (100 / scale) + "%";
-}
-}
-window.addEventListener("resize", fitContentToScreen);
-window.addEventListener("orientationchange", function() {
-setTimeout(fitContentToScreen, 150);
-});
 function startPresentation() {
 document.getElementById("start-screen").classList.add("hidden");
 document.getElementById("quiz-screen").classList.remove("hidden");
@@ -259,7 +245,6 @@ rBtn.innerText = "↺ Restart";
 rBtn.onclick = function() { location.reload(); };
 actionBtns.appendChild(rBtn);
 }
-setTimeout(fitContentToScreen, 40);
 }
 function startTimer() {
 updateTimerDisplay();
@@ -313,7 +298,6 @@ else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
 if (document.exitFullscreen) document.exitFullscreen();
 else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
 }
-setTimeout(fitContentToScreen, 100);
 }
 </script>
 </body>
