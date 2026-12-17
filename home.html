@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English 8 – Online Test (10.0 Points)</title>
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f0f2f5; margin: 0; padding: 12px; display: flex; justify-content: center; }
+        .card { background: #fff; width: 100%; max-width: 700px; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        h1 { color: #1a73e8; font-size: 22px; text-align: center; margin-top: 0; }
+        u { font-weight: bold; text-decoration-thickness: 2px; }
+        input[type="text"] { width: 100%; padding: 12px; margin: 8px 0 15px 0; border: 1.5px solid #ccc; border-radius: 8px; font-size: 16px; }
+        .btn { width: 100%; background: #1a73e8; color: #fff; border: none; padding: 14px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+        .btn:disabled { background: #9aa0a6; }
+        .top-bar { position: sticky; top: 0; background: #fff; padding: 10px 0; border-bottom: 2px solid #1a73e8; display: flex; justify-content: space-between; align-items: center; z-index: 10; margin-bottom: 15px; }
+        .timer { background: #fce8e6; color: #d93025; font-weight: bold; padding: 6px 14px; border-radius: 20px; font-size: 16px; }
+        .sec-title { background: #e8f0fe; color: #1a73e8; font-weight: bold; padding: 8px 12px; border-left: 4px solid #1a73e8; margin: 18px 0 12px 0; font-size: 15px; }
+        .q-box { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed #ddd; }
+        .q-text { font-weight: 600; font-size: 16px; margin-bottom: 10px; line-height: 1.4; }
+        .opt { display: block; padding: 11px 14px; margin-bottom: 8px; border: 1.5px solid #dadce0; border-radius: 8px; cursor: pointer; font-size: 15px; }
+        .opt.selected { border-color: #1a73e8; background: #e8f0fe; font-weight: bold; color: #1a73e8; }
+        .hidden { display: none; }
+        .result-box { text-align: center; padding: 20px 10px; }
+        .score { font-size: 38px; font-weight: bold; color: #137333; margin: 15px 0; }
+        .sub-score { font-size: 15px; color: #444; background: #f8f9fa; padding: 10px; border-radius: 8px; margin-bottom: 12px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div id="login-screen">
+        <h1>ENGLISH 8 – ONLINE TEST</h1>
+        <p style="color:#555; font-size:15px;">• Thời gian làm bài: <strong>10 phút</strong> (Part 1 & Part 2 – Thang điểm 10).<br>• Lưu ý: Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong>.</p>
+        <label><strong>Họ và tên học sinh:</strong></label>
+        <input type="text" id="st-name" placeholder="Ví dụ: Nguyễn Văn An">
+        <label><strong>Lớp:</strong></label>
+        <input type="text" id="st-class" placeholder="Ví dụ: 8A1">
+        <button class="btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
+    </div>
+
+    <div id="test-screen" class="hidden">
+        <div class="top-bar">
+            <span id="st-info" style="font-weight:bold; color:#333;"></span>
+            <span class="timer" id="timer">⏱ 10:00</span>
+        </div>
+        <div id="quiz-body"></div>
+        <button class="btn" id="submit-btn" onclick="submitTest(false)">NỘP BÀI & GỬI ĐIỂM ✔</button>
+    </div>
+
+    <div id="done-screen" class="result-box hidden">
+        <h1 style="color:#137333;">✔ ĐÃ NỘP BÀI THÀNH CÔNG!</h1>
+        <p id="done-msg"></p>
+        <div class="score" id="score-display"></div>
+        <div class="sub-score" id="sub-score-display"></div>
+        <p style="color:#d93025; font-size:14px;">Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa bài làm trên thiết bị này.</p>
+    </div>
+</div>
+
+<script>
+    // DÁN ĐƯỜNG LINK WEB APP URL CỦA GOOGLE SHEETS VÀO DƯỚI ĐÂY:
+    var GOOGLE_SCRIPT_URL = "DAN_LINK_GOOGLE_APPS_SCRIPT_CUA_BAN_VAO_DAY";
+
+    var TOTAL_TIME = 600;
+    var timeLeft = TOTAL_TIME;
+    var timerId = null;
+    var userChoices = {};
+
+    var mcqs = [
+        { part: "PART 1: PRONUNCIATION & VOCABULARY (5.0 pts)", id: 1, q: "1. Choose the word whose underlined part is pronounced differently.", opts: ["A. <u>br</u>idge", "B. <u>br</u>other", "C. <u>pr</u>ogram", "D. <u>br</u>eakfast"], ans: 2 },
+        { id: 2, q: "2. Choose the word whose underlined part is pronounced differently.", opts: ["A. <u>pr</u>epare", "B. <u>pr</u>actice", "C. <u>br</u>illiant", "D. <u>pr</u>esent"], ans: 2 },
+        { id: 3, q: "3. In Japan, people greet each other by ________ deeply to show respect.", opts: ["A. shaking hands", "B. bowing", "C. hugging", "D. kissing"], ans: 1 },
+        { id: 4, q: "4. Street food is an important part of the ________ in Viet Nam and Thailand.", opts: ["A. lifestyle", "B. dogsled", "C. igloo", "D. greeting"], ans: 0 },
+        { id: 5, q: "5. Many students prefer ________ learning because they can study from home.", opts: ["A. traditional", "B. native", "C. online", "D. tribal"], ans: 2 },
+        { part: "PART 2: GRAMMAR & WRITING (5.0 pts)", id: 6, q: "6. I think people ________ more robots to do housework in the future.", opts: ["A. use", "B. will use", "C. used", "D. are using"], ans: 1 },
+        { id: 7, q: "7. If it ________ tomorrow, we will stay at home and watch a movie.", opts: ["A. rains", "B. will rain", "C. rained", "D. raining"], ans: 0 },
+        { id: 8, q: "8. ________ you hurry up, you will miss the last bus to the city centre.", opts: ["A. If", "B. When", "C. Unless", "D. Because"], ans: 2 }
+    ];
+
+    // HÀM CHUẨN HÓA CÂU VIẾT CỦA HỌC SINH ĐỂ CHẤM TỰ ĐỘNG CHÍNH XÁC
+    function cleanSentence(str) {
+        return str.toLowerCase()
+            .replace(/[.,!?;:'"’→]/g, " ")
+            .replace(/\bwon t\b/g, "will not")
+            .replace(/\bdoesn t\b/g, "does not")
+            .replace(/\bdon t\b/g, "do not")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function gradeWritten(q9Raw, q10Raw) {
+        var s9 = cleanSentence(q9Raw);
+        var s10 = cleanSentence(q10Raw);
+
+        // Chấp nhận HS gõ cả câu hoặc chỉ gõ phần tiếp theo sau "If you..."
+        var valid9 = [
+            "if you study hard you will pass the final exam",
+            "study hard you will pass the final exam",
+            "if you study hard you will pass the exam",
+            "study hard you will pass the exam",
+            "if you do not study hard you will not pass the final exam",
+            "do not study hard you will not pass the final exam",
+            "if you do not study hard you will not pass the exam",
+            "do not study hard you will not pass the exam"
+        ];
+
+        var valid10 = [
+            "if it does not rain she will hang out with her friends",
+            "does not rain she will hang out with her friends"
+        ];
+
+        var p9 = valid9.indexOf(s9) !== -1 ? 1.0 : 0.0;
+        var p10 = valid10.indexOf(s10) !== -1 ? 1.0 : 0.0;
+        return { p9: p9, p10: p10, totalWritten: p9 + p10 };
+    }
+
+    window.onload = function() {
+        var saved = localStorage.getItem("eng8_test_v2_submitted");
+        if (saved) {
+            showDoneScreen(JSON.parse(saved));
+        }
+    };
+
+    function startTest() {
+        var name = document.getElementById("st-name").value.trim();
+        var cls = document.getElementById("st-class").value.trim();
+        if (!name || !cls) { alert("Vui lòng nhập đầy đủ Họ tên và Lớp!"); return; }
+
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("test-screen").classList.remove("hidden");
+        document.getElementById("st-info").innerText = name + " (" + cls + ")";
+
+        var body = document.getElementById("quiz-body");
+        var html = "";
+        for (var i = 0; i < mcqs.length; i++) {
+            var item = mcqs[i];
+            if (item.part) html += '<div class="sec-title">' + item.part + '</div>';
+            html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
+            for (var j = 0; j < item.opts.length; j++) {
+                html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
+            }
+            html += '</div>';
+        }
+        html += '<div class="sec-title">II. Rewrite the following sentences (1.0 pt/each)</div>';
+        html += '<div class="q-box"><div class="q-text">9. Study hard or you won\'t pass the final exam.</div><input type="text" id="ans-9" placeholder="Gõ tiếp: If you ..."></div>';
+        html += '<div class="q-box"><div class="q-text">10. She will hang out with her friends unless it rains.</div><input type="text" id="ans-10" placeholder="Gõ tiếp: If it ..."></div>';
+        body.innerHTML = html;
+
+        timerId = setInterval(function() {
+            timeLeft--;
+            var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+            document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+            if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
+        }, 1000);
+    }
+
+    function pick(qId, optIdx) {
+        userChoices[qId] = optIdx;
+        for (var j = 0; j < 4; j++) {
+            var el = document.getElementById("opt_" + qId + "_" + j);
+            if (el) el.classList.remove("selected");
+        }
+        document.getElementById("opt_" + qId + "_" + optIdx).classList.add("selected");
+    }
+
+    function showDoneScreen(data) {
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("test-screen").classList.add("hidden");
+        document.getElementById("done-screen").classList.remove("hidden");
+        document.getElementById("done-msg").innerHTML = "Học sinh: <strong>" + data.name + "</strong> – Lớp: <strong>" + data.className + "</strong>";
+document.getElementById("score-display").innerText = data.totalScore + " / 10.0 điểm";
+document.getElementById("sub-score-display").innerHTML =
+"• Trắc nghiệm (Câu 1–8): " + data.mcqScore + " / 8.0đ
+" +
+"• Tự luận (Câu 9–10): " + data.writtenScore + " / 2.0đ (Câu 9: " + data.p9 + "đ | Câu 10: " + data.p10 + "đ)";
+}
+function submitTest(isAuto) {
+clearInterval(timerId);
+var btn = document.getElementById("submit-btn");
+btn.disabled = true;
+btn.innerText = "Đang chấm điểm & gửi kết quả...";
+var correctMcq = 0;
+var detailList = [];
+var letters = ["A", "B", "C", "D"];
+for (var i = 0; i < mcqs.length; i++) {
+var q = mcqs[i];
+var chosen = userChoices[q.id];
+if (chosen === q.ans) correctMcq++;
+detailList.push("Q" + q.id + ":" + (chosen !== undefined ? letters[chosen] : "Trống"));
+}
+var q9Text = document.getElementById("ans-9").value.trim();
+var q10Text = document.getElementById("ans-10").value.trim();
+var wRes = gradeWritten(q9Text, q10Text);
+var finalTotal = (correctMcq + wRes.totalWritten).toFixed(1);
+var payload = {
+name: document.getElementById("st-name").value.trim(),
+className: document.getElementById("st-class").value.trim(),
+totalScore: finalTotal,
+mcqScore: correctMcq.toFixed(1),
+writtenScore: wRes.totalWritten.toFixed(1),
+p9: wRes.p9.toFixed(1),
+p10: wRes.p10.toFixed(1),
+q9: (q9Text || "(Trống)") + " [" + wRes.p9 + "đ]",
+q10: (q10Text || "(Trống)") + " [" + wRes.p10 + "đ]",
+details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", ")
+};
+localStorage.setItem("eng8_test_v2_submitted", JSON.stringify(payload));
+fetch(GOOGLE_SCRIPT_URL, {
+method: "POST",
+mode: "no-cors",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(payload)
+}).finally(function() {
+showDoneScreen(payload);
+});
+}
+</script>
+</body>
+</html>

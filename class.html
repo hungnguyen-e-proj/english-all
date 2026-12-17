@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENGLISH 8 – PROGRESS TEST</title>
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #f0f2f5; margin: 0; padding: 15px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: #fff; width: 100%; max-width: 1100px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.12); padding: 25px 35px; }
+        u { font-weight: bold; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+        .center-box { text-align: center; padding: 40px 20px; }
+        h1 { color: #1a73e8; margin-bottom: 15px; font-size: 32px; }
+        p { color: #444; font-size: 20px; line-height: 1.6; }
+        .btn { background-color: #1a73e8; color: white; border: none; padding: 16px 45px; font-size: 22px; border-radius: 8px; cursor: pointer; font-weight: bold; margin: 10px; touch-action: manipulation; }
+        .btn:active { background-color: #1557b0; transform: scale(0.98); }
+        .btn-secondary { background-color: #5f6368; font-size: 16px; padding: 10px 20px; }
+        .btn-fullscreen { background-color: #f1f3f4; color: #3c4043; border: 1px solid #dadce0; padding: 8px 14px; font-size: 20px; border-radius: 8px; cursor: pointer; font-weight: bold; touch-action: manipulation; }
+        .container.force-fullscreen { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; max-width: 100%; border-radius: 0; margin: 0; z-index: 9999; overflow-y: auto; }
+        .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #1a73e8; padding-bottom: 12px; margin-bottom: 15px; gap: 10px; }
+        .part-title { font-weight: bold; color: #1a73e8; font-size: 23px; }
+        .header-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .timer { background-color: #e8f0fe; color: #1a73e8; padding: 8px 20px; border-radius: 30px; font-weight: bold; font-size: 26px; white-space: nowrap; border: 2px solid #1a73e8; }
+        .timer.warning { background-color: #fce8e6; color: #d93025; border-color: #d93025; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0.5; } }
+        .section-heading { font-weight: bold; color: #1a73e8; font-size: 21px; margin: 12px 0 8px 0; background: #f1f3f4; padding: 8px 14px; border-left: 5px solid #1a73e8; }
+        .question-block { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed #ccc; }
+        .question-text { font-size: 20px; font-weight: 600; color: #111; margin-bottom: 8px; line-height: 1.35; }
+        .rewrite-prompt { font-size: 19px; color: #222; margin-top: 4px; padding-left: 12px; }
+        .options-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .option-item { padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 19px; background-color: #fafafa; color: #222; }
+        .option-item.correct-answer { background-color: #e6f4ea; border: 2px solid #137333; color: #137333; font-weight: bold; }
+        .written-answer-key { margin-top: 6px; padding: 6px 12px; background-color: #e6f4ea; border: 2px solid #137333; color: #137333; font-weight: bold; font-size: 18px; border-radius: 6px; }
+        .footer-bar { margin-top: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .footer-note { color: #666; font-size: 15px; }
+        .hidden { display: none !important; }
+
+        /* GIẢI PHÁP 1: THU GỌN CỠ CHỮ & KHOẢNG CÁCH ĐỂ MỖI PHẦN NẰM TRỌN 1 MÀN HÌNH IPHONE */
+* ÉP TOÀN BỘ 5 CÂU NẰM KHÍT 100% TRONG 1 MÀN HÌNH IPHONE (KHÔNG CUỘN) */
+@media (max-width: 768px) {
+    html, body {
+        margin: 0; padding: 0;
+        width: 100vw; height: 100dvh;
+        overflow: hidden;
+        background: #fff;
+    }
+    .container {
+        width: 100vw; height: 100dvh; max-width: 100%;
+        margin: 0; padding: 6px 8px;
+        border-radius: 0; box-shadow: none;
+        display: flex; flex-direction: column;
+        justify-content: space-between;
+    }
+    #quiz-screen {
+        display: flex; flex-direction: column;
+        height: 100%; justify-content: space-between;
+    }
+    #questions-container {
+        flex: 1;
+        display: flex; flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+    .header-bar { padding-bottom: 3px; margin-bottom: 2px; border-bottom-width: 2px; }
+    .part-title { font-size: 11px; line-height: 1.1; }
+    .timer { font-size: 12px; padding: 2px 6px; border-width: 1px; }
+    .btn-fullscreen { padding: 2px 5px; font-size: 12px; }
+    .section-heading { font-size: 10.5px; padding: 2px 6px; margin: 1px 0; border-left-width: 3px; }
+    .question-block { margin-bottom: 1px; padding-bottom: 2px; border-bottom: 1px dashed #ddd; }
+    .question-text { font-size: 11px; margin-bottom: 2px; line-height: 1.15; }
+    .rewrite-prompt { font-size: 10.5px; margin-top: 1px; padding-left: 4px; }
+    /* Xếp 4 đáp án thành 1 hàng ngang 4 cột siêu gọn (hoặc 2x2 nếu chữ dài) */
+    .options-grid { grid-template-columns: repeat(2, 1fr); gap: 2px; }
+    .option-item { font-size: 10.5px; padding: 2px 5px; border-radius: 3px; line-height: 1.1; }
+    .written-answer-key { font-size: 10px; padding: 2px 4px; margin-top: 1px; }
+    .footer-bar { margin-top: 2px; padding-top: 3px; border-top: 1px solid #eee; }
+    .footer-note { display: none; }
+    #action-buttons { width: 100%; display: flex; gap: 4px; }
+    .btn-secondary { flex: 1; font-size: 11.5px; padding: 5px; margin: 0; }
+}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="center-box">
+        <h1>ENGLISH 8 – PROGRESS TEST</h1>
+        <p>Read the questions on the screen and <strong>Write your answers (A, B, C, or D) on your paper</strong>.<br>
+        Time limit: <strong>04 minutes for PART 1</strong> &amp; <strong>05 minutes for PART 2</strong>.</p>
+        <br>
+        <button type="button" class="btn" onclick="startPresentation()">▶ START</button>
+        <button type="button" class="btn btn-secondary" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div class="header-bar">
+            <span class="part-title" id="part-title"></span>
+            <div class="header-controls">
+                <span class="timer" id="timer-display">⏱ 04:00</span>
+                <button type="button" class="btn-fullscreen" onclick="toggleFullscreen()">⛶</button>
+            </div>
+        </div>
+        <div id="questions-container"></div>
+        <div class="footer-bar">
+            <span class="footer-note">* Write your answers clearly on your answer sheet.</span>
+            <div id="action-buttons"></div>
+        </div>
+    </div>
+
+    <div id="end-screen" class="center-box hidden">
+        <h1 style="color: #d93025;">⏰ TIME'S UP!</h1>
+        <p>Please put your pens down and hand in your answer sheets.</p>
+        <br>
+        <button type="button" class="btn" onclick="showAnswerKey(0)">👁 Show Answer Key</button>
+        <button type="button" class="btn btn-secondary" onclick="location.reload()">↺ Restart Test</button>
+    </div>
+</div>
+
+<script>
+    var audioCtx = null;
+    function playBeep(freq, dur, vol) {
+        try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+    }
+
+    function playTimeUpBell() {
+        playBeep(880, 0.35, 0.5);
+        setTimeout(function() { playBeep(660, 0.6, 0.5); }, 250);
+    }
+
+    var testParts = [
+        {
+            title: "PART 1: PRONUNCIATION & VOCABULARY (5.0 pts)",
+            timeLimit: 70,
+            items: [
+                { type: "section", text: "Choose the best option (A, B, C, or D) to complete each sentence." },
+                { id: 1, type: "mcq", q: "1. Choose the word whose underlined part is pronounced differently.", options: ["A. <b><u>br</u></b>idge", "B. <b><u>br</u></b>other", "C. <b><u>pr</u></b>ogram", "D. <b><u>br</u></b>eakfast"] },
+                { id: 2, type: "mcq", q: "2. Choose the word whose underlined part is pronounced differently.", options: ["A. <b><u>pr</u></b>epare", "B. <b><u>pr</u></b>actice", "C. <b><u>br</u></b>illiant", "D. <b><u>pr</u></b>esent"] },
+                { id: 3, type: "mcq", q: "3. In Japan, people greet each other by ________ deeply to show respect.", options: ["A. shaking hands", "B. bowing", "C. hugging", "D. kissing"] },
+                { id: 4, type: "mcq", q: "4. Street food is an important part of the ________ in Viet Nam and Thailand.", options: ["A. lifestyle", "B. dogsled", "C. igloo", "D. greeting"] },
+                { id: 5, type: "mcq", q: "5. Many students prefer ________ learning because they can study from home.", options: ["A. traditional", "B. native", "C. online", "D. tribal"] }
+            ]
+        },
+        {
+            title: "PART 2: GRAMMAR & WRITING (5.0 pts)",
+            timeLimit: 240,
+            items: [
+                { type: "section", text: "I. Choose the best answer (A, B, C, or D) to complete each sentence." },
+                { id: 6, type: "mcq", q: "6. I think people ________ more robots to do housework in the future.", options: ["A. use", "B. will use", "C. used", "D. are using"] },
+		{ id: 7, type: "mcq", q: "7. If it ________ tomorrow, we will stay at home and watch a movie.", options: ["A. rains", "B. will rain", "C. rained", "D. raining"] },
+                { id: 8, type: "mcq", q: "8. ________ you hurry up, you will miss the last bus to the city centre.", options: ["A. If", "B. When", "C. Unless", "D. Because"] },
+                { type: "section", text: "II. Rewrite the following sentences without changing their meanings." },
+                { id: 9, type: "rewrite", q: "9. Study hard or you won't pass the final exam.", prompt: "→ If you _____________________________________________________." },
+                { id: 10, type: "rewrite", q: "10. She will hang out with her friends unless it rains.", prompt: "→ If it _______________________________________________________." }
+            ]
+        }
+    ];
+
+    var ANSWER_KEY = {
+        1: 2, 2: 2, 3: 1, 4: 0, 5: 2,
+        6: 1, 7: 0, 8: 2,
+        9: "✔ If you study hard, you will pass the final exam.",
+        10: "✔ If it doesn't rain, she will hang out with her friends."
+    };
+
+    var currentPartIndex = 0;
+    var timeLeft = 240;
+    var timerInterval = null;
+
+    function createDiv(cls, html) {
+        var el = document.createElement("div");
+        el.className = cls;
+        el.innerHTML = html;
+        return el;
+    }
+
+    function startPresentation() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        loadPart(0, false);
+        playBeep(660, 0.2, 0.4);
+    }
+
+    function loadPart(partIdx, revealAnswers) {
+        clearInterval(timerInterval);
+        currentPartIndex = partIdx;
+        var part = testParts[partIdx];
+        document.getElementById("part-title").innerText = part.title;
+
+        var container = document.getElementById("questions-container");
+        container.innerHTML = "";
+
+        for (var i = 0; i < part.items.length; i++) {
+            var item = part.items[i];
+            if (item.type === "section") {
+                container.appendChild(createDiv("section-heading", item.text));
+            } else if (item.type === "mcq") {
+                var block = createDiv("question-block", "");
+                block.appendChild(createDiv("question-text", item.q));
+                var grid = createDiv("options-grid", "");
+                var correctIdx = ANSWER_KEY[item.id];
+                for (var j = 0; j < item.options.length; j++) {
+                    var cls = (revealAnswers && j === correctIdx) ? "option-item correct-answer" : "option-item";
+                    grid.appendChild(createDiv(cls, item.options[j]));
+                }
+                block.appendChild(grid);
+                container.appendChild(block);
+            } else if (item.type === "rewrite") {
+                var rBlock = createDiv("question-block", "");
+                rBlock.appendChild(createDiv("question-text", item.q));
+                rBlock.appendChild(createDiv("rewrite-prompt", item.prompt));
+                if (revealAnswers) {
+                    rBlock.appendChild(createDiv("written-answer-key", ANSWER_KEY[item.id]));
+                }
+                container.appendChild(rBlock);
+            }
+        }
+
+        var actionBtns = document.getElementById("action-buttons");
+        actionBtns.innerHTML = "";
+        if (!revealAnswers) {
+            timeLeft = part.timeLimit;
+            startTimer();
+            var isLastPart = (partIdx === testParts.length - 1);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-secondary";
+            btn.innerText = isLastPart ? "Finish Test ✔" : "Next Part ➔";
+            btn.onclick = finishPart;
+            actionBtns.appendChild(btn);
+        } else {
+            var timerEl = document.getElementById("timer-display");
+            timerEl.innerText = "✔ KEY";
+            timerEl.classList.remove("warning");
+
+            for (var k = 0; k < testParts.length; k++) {
+                (function(idx) {
+                    var kBtn = document.createElement("button");
+                    kBtn.type = "button";
+                    kBtn.className = "btn btn-secondary";
+                    if (idx === partIdx) kBtn.style.backgroundColor = "#137333";
+                    kBtn.innerText = "Part " + (idx + 1) + " Key";
+                    kBtn.onclick = function() { showAnswerKey(idx); };
+                    actionBtns.appendChild(kBtn);
+                })(k);
+            }
+            var rBtn = document.createElement("button");
+            rBtn.type = "button";
+            rBtn.className = "btn btn-secondary";
+            rBtn.innerText = "↺ Restart";
+            rBtn.onclick = function() { location.reload(); };
+            actionBtns.appendChild(rBtn);
+        }
+    }
+
+    function startTimer() {
+        updateTimerDisplay();
+        timerInterval = setInterval(function() {
+            timeLeft--;
+            updateTimerDisplay();
+	// Tiếng chuông đôi nhẹ nhàng nhắc nhở lúc còn đúng 1 phút (60 giây)
+            if (timeLeft === 60) {
+                playBeep(740, 0.2, 0.35);
+                setTimeout(function() { playBeep(980, 0.3, 0.35); }, 180);
+            }
+            if (timeLeft > 0 && timeLeft <= 10) playBeep(520, 0.15, 0.35);
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                playTimeUpBell();
+                finishPart();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        var minutes = Math.floor(timeLeft / 60);
+        var seconds = timeLeft % 60;
+        var minStr = minutes < 10 ? "0" + minutes : "" + minutes;
+        var secStr = seconds < 10 ? "0" + seconds : "" + seconds;
+        var timerEl = document.getElementById("timer-display");
+        timerEl.innerText = "⏱ " + minStr + ":" + secStr;
+        if (timeLeft <= 60) timerEl.classList.add("warning");
+        else timerEl.classList.remove("warning");
+    }
+
+    function finishPart() {
+        clearInterval(timerInterval);
+        currentPartIndex++;
+        if (currentPartIndex < testParts.length) {
+            loadPart(currentPartIndex, false);
+        } else {
+            document.getElementById("quiz-screen").classList.add("hidden");
+            document.getElementById("end-screen").classList.remove("hidden");
+        }
+    }
+
+    function showAnswerKey(partIdx) {
+        document.getElementById("end-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        loadPart(partIdx, true);
+    }
+
+    function toggleFullscreen() {
+        var container = document.querySelector(".container");
+        var docEl = document.documentElement;
+        var isNativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+        var isCssFs = container.classList.contains("force-fullscreen");
+
+        if (!isNativeFs && !isCssFs) {
+            if (docEl.requestFullscreen) {
+                docEl.requestFullscreen().catch(function() { container.classList.add("force-fullscreen"); });
+            } else if (docEl.webkitRequestFullscreen) {
+                docEl.webkitRequestFullscreen();
+            } else {
+                container.classList.add("force-fullscreen");
+            }
+        } else {
+            if (document.exitFullscreen && isNativeFs) document.exitFullscreen();
+            else if (document.webkitExitFullscreen && isNativeFs) document.webkitExitFullscreen();
+            container.classList.remove("force-fullscreen");
+        }
+    }
+</script>
+</body>
+</html>
