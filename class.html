@@ -37,47 +37,48 @@
 
         /* GIẢI PHÁP 1: THU GỌN CỠ CHỮ & KHOẢNG CÁCH ĐỂ MỖI PHẦN NẰM TRỌN 1 MÀN HÌNH IPHONE */
 * ÉP TOÀN BỘ 5 CÂU NẰM KHÍT 100% TRONG 1 MÀN HÌNH IPHONE (KHÔNG CUỘN) */
-@media (max-width: 768px) {
-    html, body {
-        margin: 0; padding: 0;
-        width: 100vw; height: 100dvh;
-        overflow: hidden;
-        background: #fff;
-    }
-    .container {
-        width: 100vw; height: 100dvh; max-width: 100%;
-        margin: 0; padding: 6px 8px;
-        border-radius: 0; box-shadow: none;
-        display: flex; flex-direction: column;
-        justify-content: space-between;
-    }
-    #quiz-screen {
-        display: flex; flex-direction: column;
-        height: 100%; justify-content: space-between;
-    }
-    #questions-container {
-        flex: 1;
-        display: flex; flex-direction: column;
-        justify-content: space-between;
-        overflow: hidden;
-    }
-    .header-bar { padding-bottom: 3px; margin-bottom: 2px; border-bottom-width: 2px; }
-    .part-title { font-size: 11px; line-height: 1.1; }
-    .timer { font-size: 12px; padding: 2px 6px; border-width: 1px; }
-    .btn-fullscreen { padding: 2px 5px; font-size: 12px; }
-    .section-heading { font-size: 10.5px; padding: 2px 6px; margin: 1px 0; border-left-width: 3px; }
-    .question-block { margin-bottom: 1px; padding-bottom: 2px; border-bottom: 1px dashed #ddd; }
-    .question-text { font-size: 11px; margin-bottom: 2px; line-height: 1.15; }
-    .rewrite-prompt { font-size: 10.5px; margin-top: 1px; padding-left: 4px; }
-    /* Xếp 4 đáp án thành 1 hàng ngang 4 cột siêu gọn (hoặc 2x2 nếu chữ dài) */
-    .options-grid { grid-template-columns: repeat(2, 1fr); gap: 2px; }
-    .option-item { font-size: 10.5px; padding: 2px 5px; border-radius: 3px; line-height: 1.1; }
-    .written-answer-key { font-size: 10px; padding: 2px 4px; margin-top: 1px; }
-    .footer-bar { margin-top: 2px; padding-top: 3px; border-top: 1px solid #eee; }
-    .footer-note { display: none; }
-    #action-buttons { width: 100%; display: flex; gap: 4px; }
-    .btn-secondary { flex: 1; font-size: 11.5px; padding: 5px; margin: 0; }
-}
+@media (max-width: 900px) {
+            html, body {
+                margin: 0; padding: 0;
+                width: 100vw; height: 100dvh;
+                overflow: hidden;
+                background: #fff;
+            }
+            .container {
+                width: 100vw; height: 100dvh; max-width: 100%;
+                margin: 0; padding: 6px 10px;
+                border-radius: 0; box-shadow: none;
+                display: flex; flex-direction: column;
+                justify-content: space-between;
+            }
+            #quiz-screen {
+                display: flex; flex-direction: column;
+                height: 100%; justify-content: space-between;
+                overflow: hidden;
+            }
+            #questions-container {
+                flex: 1;
+                display: flex; flex-direction: column;
+                justify-content: space-evenly;
+                overflow: hidden;
+                padding: 2px 0;
+            }
+            .header-bar { padding-bottom: 4px; margin-bottom: 2px; border-bottom-width: 2px; flex-shrink: 0; }
+            .part-title { font-size: 12px; line-height: 1.1; }
+            .timer { font-size: 13px; padding: 2px 8px; border-width: 1.5px; }
+            .btn-fullscreen { padding: 2px 6px; font-size: 13px; }
+            .section-heading { font-size: 11px; padding: 3px 6px; margin: 2px 0; border-left-width: 3px; }
+            .question-block { margin-bottom: 2px; padding-bottom: 3px; border-bottom: 1px dashed #ddd; }
+            .question-text { font-size: 11.5px; margin-bottom: 3px; line-height: 1.2; }
+            .rewrite-prompt { font-size: 11px; margin-top: 2px; padding-left: 4px; }
+            .options-grid { grid-template-columns: repeat(2, 1fr); gap: 3px; }
+            .option-item { font-size: 11px; padding: 3px 6px; border-radius: 4px; line-height: 1.15; }
+            .written-answer-key { font-size: 10.5px; padding: 2px 5px; margin-top: 2px; }
+            .footer-bar { margin-top: 2px; padding-top: 4px; border-top: 1px solid #eee; flex-shrink: 0; }
+            .footer-note { display: none; }
+            #action-buttons { width: 100%; display: flex; gap: 6px; }
+            .btn-secondary { flex: 1; font-size: 12px; padding: 6px; margin: 0; }
+        }
     </style>
 </head>
 <body>
