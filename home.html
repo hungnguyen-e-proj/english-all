@@ -179,14 +179,24 @@
         var raw10 = (data.q10 || "(Trống)").replace(/\s*\[.*?\]$/, "");
         var reviewHtml = '<div style="font-weight:bold; color:#1a73e8; margin-bottom:8px;">CHI TIẾT PHẦN TỰ LUẬN (II. REWRITE):</div>';
 
-        // Câu 9
+         // Câu 9 (Từ khóa mở đầu: If ...)
         reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
         reviewHtml += '<div><strong>Câu 9:</strong> Study hard or you won\'t pass the final exam.</div>';
-        reviewHtml += '<div>Bài làm của em: <em>' + raw9 + '</em> — ' + (isQ9Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
+        reviewHtml += '<div>Bài làm của em: <em>If ' + raw9 + '</em> — ' + (isQ9Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
         if (!isQ9Right) {
-            reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án đúng:</strong> <b>If you don\'t study hard, you won\'t pass the final exam.</b><em>(hoặc: If you study hard, you will pass the final exam.)</em></div>';
+            reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án đúng:</strong> If <b>you don\'t study hard, you won\'t pass the final exam.</b> <em>(hoặc: If you study hard, you will pass the final exam.)</em></div>';
         }
         reviewHtml += '</div>';
+
+        // Câu 10 (Từ khóa mở đầu: She ...)
+        reviewHtml += '<div>';
+        reviewHtml += '<div><strong>Câu 10:</strong> She will hang out with her friends unless it rains.</div>';
+        reviewHtml += '<div>Bài làm của em: <em>She ' + raw10 + '</em> — ' + (isQ10Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
+        if (!isQ10Right) {
+            reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án đúng:</strong> She <b>will hang out with her friends if it doesn\'t rain.</b> <em>(hoặc: She won\'t hang out with her friends if it rains.)</em></div>';
+        }
+        reviewHtml += '</div>';
+
 
         // Câu 10
         reviewHtml += '<div>';
