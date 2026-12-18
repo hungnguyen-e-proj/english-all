@@ -28,13 +28,21 @@
 </head>
 <body>
 <div class="card">
-    <div id="login-screen">
-        <h1>ENGLISH 8 – ONLINE UNIT 6 QUIZ</h1>
+        //#login-screen
+        <div id="login-screen">
+        <h1>ENGLISH 8 – UNIT 6 QUIZ </h1>
         <p style="color:#555; font-size:15px;">• Thời gian làm bài: <strong>10 phút</strong> (Part 1 & Part 2 – Thang điểm 10).<br>• Lưu ý: Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong>.</p>
-        <label><strong>Họ và tên học sinh:</strong></label>
-        <input type="text" id="st-name" placeholder="Ví dụ: Nguyễn Văn An">
-        <label><strong>Lớp:</strong></label>
-        <input type="text" id="st-class" placeholder="Ví dụ: 8A1">
+        
+        <label><strong>Chọn Lớp của em:</strong></label>
+        <select id="st-class" onchange="updateStudentList()" style="width:100%; padding:12px; margin:8px 0 15px 0; border:1.5px solid #ccc; border-radius:8px; font-size:16px; background:#fff;">
+        <option value="">⏳ Đang tải danh sách lớp từ hệ thống...</option>
+        </select>
+
+        <label><strong>Chọn Họ và tên:</strong></label>
+        <select id="st-name" style="width:100%; padding:12px; margin:8px 0 15px 0; border:1.5px solid #ccc; border-radius:8px; font-size:16px; background:#fff;" disabled>
+        <option value="">-- Vui lòng chọn Lớp trước --</option>
+        </select>
+
         <button class="btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
     </div>
 
@@ -125,7 +133,58 @@
         return { p9: p9, p10: p10, totalWritten: p9 + p10 };
     }
 
+    var STUDENT_DATA = {};
+
+    // Tự động lấy danh sách Lớp & Học sinh từ Google Sheets
+    function loadStudentsFromSheet() {
+        var classSelect = document.getElementById("st-class");
+        fetch(GOOGLE_SCRIPT_URL)
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.error) {
+                    classSelect.innerHTML = '<option value="">❌ Lỗi: ' + data.error + '</option>';
+                    return;
+                }
+                STUDENT_DATA = data;
+                classSelect.innerHTML = '<option value="">-- Nhấn để chọn Lớp --</option>';
+                for (var cls in STUDENT_DATA) {
+                    var opt = document.createElement("option");
+                    opt.value = cls;
+                    opt.text = "Lớp " + cls;
+                    classSelect.appendChild(opt);
+                }
+                classSelect.disabled = false;
+            })
+            .catch(function() {
+                classSelect.innerHTML = '<option value="">❌ Không tải được danh sách (Kiểm tra mạng)</option>';
+            });
+    }
+
+    // Lọc danh sách học sinh theo Lớp đã chọn
+    function updateStudentList() {
+        var selectedClass = document.getElementById("st-class").value;
+        var nameSelect = document.getElementById("st-name");
+        nameSelect.innerHTML = "";
+
+        if (!selectedClass || !STUDENT_DATA[selectedClass]) {
+            nameSelect.disabled = true;
+            nameSelect.innerHTML = '<option value="">-- Vui lòng chọn Lớp trước --</option>';
+            return;
+        }
+
+        nameSelect.disabled = false;
+        nameSelect.innerHTML = '<option value="">-- Nhấn để chọn Họ và tên --</option>';
+        var students = STUDENT_DATA[selectedClass];
+        for (var i = 0; i < students.length; i++) {
+            var opt = document.createElement("option");
+            opt.value = students[i];
+            opt.text = students[i];
+            nameSelect.appendChild(opt);
+        }
+    }
+
     window.onload = function() {
+        loadStudentsFromSheet(); // Gọi dữ liệu từ Google Sheets ngay khi mở trang
         var saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
             showDoneScreen(JSON.parse(saved));
