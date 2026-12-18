@@ -154,7 +154,7 @@
         }
         html += '<div class="sec-title">II. Rewrite the following sentences (1.0 pt/each)</div>';
         html += '<div class="q-box"><div class="q-text">9. Study hard or you won\'t pass the final exam.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ If</span><input type="text" id="ans-9" style="margin:0;" placeholder="you don\'t study hard, ..."></div></div>';
-html += '<div class="q-box"><div class="q-text">10. She will hang out with her friends unless it rains.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ She</span><input type="text" id="ans-10" style="margin:0;" placeholder="will hang out with ..."></div></div>';
+        html += '<div class="q-box"><div class="q-text">10. She will hang out with her friends unless it rains.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ She</span><input type="text" id="ans-10" style="margin:0;" placeholder="will hang out with ..."></div></div>';
         body.innerHTML = html;
 
         timerId = setInterval(function() {
@@ -174,7 +174,7 @@ html += '<div class="q-box"><div class="q-text">10. She will hang out with her f
         document.getElementById("opt_" + qId + "_" + optIdx).classList.add("selected");
     }
 
-    function showDoneScreen(data) {
+        function showDoneScreen(data) {
         document.getElementById("login-screen").classList.add("hidden");
         document.getElementById("test-screen").classList.add("hidden");
         document.getElementById("done-screen").classList.remove("hidden");
@@ -184,29 +184,48 @@ html += '<div class="q-box"><div class="q-text">10. She will hang out with her f
             "• <strong>Trắc nghiệm (Câu 1–8):</strong> " + data.mcqScore + " / 8.0đ<br>" +
             "• <strong>Tự luận (Câu 9–10):</strong> " + data.writtenScore + " / 2.0đ (Câu 9: " + data.p9 + "đ | Câu 10: " + data.p10 + "đ)";
 
+        var reviewHtml = '<div style="font-weight:bold; color:#1a73e8; margin-bottom:10px; border-bottom:2px solid #e8f0fe; padding-bottom:6px;">I. CHI TIẾT PHẦN TRẮC NGHIỆM (CÂU 1–8):</div>';
+
+        // Vòng lặp hiển thị đáp án của 8 câu trắc nghiệm
+        var savedChoices = data.choices || {};
+        for (var i = 0; i < mcqs.length; i++) {
+            var q = mcqs[i];
+            var pickedIdx = savedChoices[q.id];
+            var isRight = (pickedIdx === q.ans);
+            var pickedText = (pickedIdx !== undefined && q.opts[pickedIdx]) ? q.opts[pickedIdx] : "<em>(Bỏ trống)</em>";
+            var correctText = q.opts[q.ans];
+
+            reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
+            reviewHtml += '<div style="font-weight:600; color:#222;">' + q.q + '</div>';
+            if (isRight) {
+                reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#137333; font-weight:bold;">' + pickedText + ' ✔ (+1.0đ)</span></div>';
+            } else {
+                reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#d93025; font-weight:bold;">' + pickedText + ' ✘ (0đ)</span></div>';
+                reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:5px 8px; border-radius:5px; margin-top:4px; font-size:14px;">💡 <strong>Đáp án đúng:</strong> ' + correctText + '</div>';
+            }
+            reviewHtml += '</div>';
+        }
+
+        // Phần tự luận (Câu 9 & Câu 10)
+        reviewHtml += '<div style="font-weight:bold; color:#1a73e8; margin:14px 0 10px 0; border-bottom:2px solid #e8f0fe; padding-bottom:6px;">II. CHI TIẾT PHẦN TỰ LUẬN (CÂU 9–10):</div>';
+
         var isQ9Right = parseFloat(data.p9) > 0;
         var isQ10Right = parseFloat(data.p10) > 0;
         var raw9 = (data.q9 || "(Trống)").replace(/\s*\[.*?\]$/, "").replace(/^if\s+/i, "");
         var raw10 = (data.q10 || "(Trống)").replace(/\s*\[.*?\]$/, "").replace(/^she\s+/i, "");
 
-        var reviewHtml = '<div style="font-weight:bold; color:#1a73e8; margin-bottom:8px;">CHI TIẾT PHẦN TỰ LUẬN (II. REWRITE):</div>';
-
         // Câu 9
         reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
         reviewHtml += '<div><strong>Câu 9:</strong> Study hard or you won\'t pass the final exam.</div>';
         reviewHtml += '<div>Bài làm của em: <em>If ' + raw9 + '</em> — ' + (isQ9Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
-        if (!isQ9Right) {
-            reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án đúng:</strong> If <b>you don\'t study hard, you won\'t pass the final exam.</b> <em>(hoặc: If you study hard, you will pass the final exam.)</em></div>';
-        }
+        reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án chuẩn:</strong> If <b>you don\'t study hard, you won\'t pass the final exam.</b> <em>(hoặc: If you study hard, you will pass the final exam.)</em></div>';
         reviewHtml += '</div>';
 
         // Câu 10
         reviewHtml += '<div>';
         reviewHtml += '<div><strong>Câu 10:</strong> She will hang out with her friends unless it rains.</div>';
         reviewHtml += '<div>Bài làm của em: <em>She ' + raw10 + '</em> — ' + (isQ10Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
-        if (!isQ10Right) {
-            reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án đúng:</strong> She <b>will hang out with her friends if it doesn\'t rain.</b> <em>(hoặc: She won\'t hang out with her friends if it rains.)</em></div>';
-        }
+        reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án chuẩn:</strong> She <b>will hang out with her friends if it doesn\'t rain.</b></div>';
         reviewHtml += '</div>';
 
         document.getElementById("written-review").innerHTML = reviewHtml;
@@ -244,6 +263,7 @@ html += '<div class="q-box"><div class="q-text">10. She will hang out with her f
             q9: (q9Text || "(Trống)") + " [" + wRes.p9 + "đ]",
             q10: (q10Text || "(Trống)") + " [" + wRes.p10 + "đ]",
             details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", ")
+            choice: userChoices
         };
 
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
