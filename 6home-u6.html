@@ -234,7 +234,7 @@
 
         var reviewHtml = '<div style="font-weight:bold; color:#1a73e8; margin-bottom:10px; border-bottom:2px solid #e8f0fe; padding-bottom:6px;">I. CHI TIẾT PHẦN TRẮC NGHIỆM (CÂU 1–8):</div>';
 
-        var savedChoices = data.choices || data.choice{};
+        var savedChoices = data.choice || {};
         for (var i = 0; i < mcqs.length; i++) {
             var q = mcqs[i];
             var pickedIdx = savedChoices[q.id];
