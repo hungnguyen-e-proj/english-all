@@ -197,16 +197,6 @@
         }
         reviewHtml += '</div>';
 
-
-        // Câu 10
-        reviewHtml += '<div>';
-        reviewHtml += '<div><strong>Câu 10:</strong> She will hang out with her friends unless it rains.</div>';
-        reviewHtml += '<div>Bài làm của em: <em>' + raw10 + '</em> — ' + (isQ10Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
-        if (!isQ10Right) {
-            reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án đúng:</strong> <b>If it doesn\'t rain, she will hang out with her friends.</b> <em>(hoặc: If it rains, she won\'t hang out with her friends.)</em></div>';
-        }
-        reviewHtml += '</div>';
-
         document.getElementById("written-review").innerHTML = reviewHtml;
     }
 
