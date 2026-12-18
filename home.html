@@ -21,9 +21,9 @@
         .opt { display: block; padding: 11px 14px; margin-bottom: 8px; border: 1.5px solid #dadce0; border-radius: 8px; cursor: pointer; font-size: 15px; }
         .opt.selected { border-color: #1a73e8; background: #e8f0fe; font-weight: bold; color: #1a73e8; }
         .hidden { display: none; }
-        .result-box { text-align: center; padding: 20px 10px; }
-        .score { font-size: 38px; font-weight: bold; color: #137333; margin: 15px 0; }
-        .sub-score { font-size: 15px; color: #444; background: #f8f9fa; padding: 10px; border-radius: 8px; margin-bottom: 12px; line-height: 1.6; }
+        .result-box { text-align: center; padding: 15px 5px; }
+        .score { font-size: 38px; font-weight: bold; color: #137333; margin: 12px 0; }
+        .sub-score { font-size: 15px; color: #444; background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 15px; line-height: 1.6; text-align: left; }
     </style>
 </head>
 <body>
@@ -46,6 +46,7 @@
         <div id="quiz-body"></div>
         <button class="btn" id="submit-btn" onclick="submitTest(false)">NỘP BÀI & GỬI ĐIỂM ✔</button>
     </div>
+
     <div id="done-screen" class="result-box hidden">
         <h1 style="color:#137333;">✔ ĐÃ NỘP BÀI THÀNH CÔNG!</h1>
         <p id="done-msg"></p>
@@ -57,13 +58,14 @@
 </div>
 
 <script>
-    var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCbP5nJma0qCXvHJAMMyCm56_jwpvcXbYQf4n0bVqpqW0Ic2qioKsdJqQNdb73juk/exec";
+    var GOOGLE_SCRIPT_URL = "https://google.com";
     var STORAGE_KEY = "Quiz-e8-u6-home";
 
     var TOTAL_TIME = 600;
     var timeLeft = TOTAL_TIME;
     var timerId = null;
     var userChoices = {};
+
     var mcqs = [
         { part: "PART 1: PRONUNCIATION & VOCABULARY (5.0 pts)", id: 1, q: "1. Choose the word whose underlined part is pronounced differently.", opts: ["A. <u>br</u>idge", "B. <u>br</u>other", "C. <u>pr</u>ogram", "D. <u>br</u>eakfast"], ans: 2 },
         { id: 2, q: "2. Choose the word whose underlined part is pronounced differently.", opts: ["A. <u>pr</u>epare", "B. <u>pr</u>actice", "C. <u>br</u>illiant", "D. <u>pr</u>esent"], ans: 2 },
@@ -75,41 +77,48 @@
         { id: 8, q: "8. ________ you hurry up, you will miss the last bus to the city centre.", opts: ["A. If", "B. When", "C. Unless", "D. Because"], ans: 2 }
     ];
 
-    function cleanSentence(str) {
+    // Bộ lọc chuẩn hóa chung cho cả bài làm HS và đáp án mẫu
+    function normalize(str) {
         return str.toLowerCase()
-            .replace(/'/g, " ")
-            .replace(/\bwon t\b/g, "will not")
+            .replace(/’/g, "'")
+            .replace(/\bwon't\b/g, "will not")
             .replace(/\bdoesn't\b/g, "does not")
             .replace(/\bdon't\b/g, "do not")
+            .replace(/[.,!?;:'"→\-]/g, " ")
             .replace(/\s+/g, " ")
             .trim();
     }
 
     function gradeWritten(q9Raw, q10Raw) {
-        var s9 = cleanSentence(q9Raw);
-        var s10 = cleanSentence(q10Raw);
+        var s9 = normalize(q9Raw);
+        var s10 = normalize(q10Raw);
 
-        var valid9 = [
-            "you study hard, you will pass the final exam",
-            "you study hard, you will pass the final exam",
-            "you study hard, you will pass the exam",
-            "you study hard, you will pass the exam",
+        var rawValid9 = [
             "you don't study hard, you won't pass the final exam",
-            "you don't study hard, you won't pass the final exam",
+            "if you don't study hard, you won't pass the final exam",
             "you do not study hard, you will not pass the final exam",
-            "you do not study hard, you will not pass the final exam"
+            "if you do not study hard, you will not pass the final exam",
+            "you don't study hard, you will not pass the final exam",
+            "if you don't study hard, you will not pass the final exam",
+            "you study hard, you will pass the final exam",
+            "if you study hard, you will pass the final exam",
+            "you study hard, you will pass the exam",
+            "if you study hard, you will pass the exam"
         ];
 
-        var valid10 = [
+        var rawValid10 = [
             "will hang out with her friends if it doesn't rain",
-            "will hang out with her friends if it doesn't rain",
+            "she will hang out with her friends if it doesn't rain",
             "will hang out with her friends if it does not rain",
-            "will hang out with her friends if it does not rain",
+            "she will hang out with her friends if it does not rain",
             "won't hang out with her friends if it rains",
-            "won't hang out with her friends if it rains",
+            "she won't hang out with her friends if it rains",
             "will not hang out with her friends if it rains",
-            "will not hang out with her friends if it rains"
+            "she will not hang out with her friends if it rains"
         ];
+
+        var valid9 = rawValid9.map(normalize);
+        var valid10 = rawValid10.map(normalize);
 
         var p9 = valid9.indexOf(s9) !== -1 ? 1.0 : 0.0;
         var p10 = valid10.indexOf(s10) !== -1 ? 1.0 : 0.0;
@@ -144,8 +153,8 @@
             html += '</div>';
         }
         html += '<div class="sec-title">II. Rewrite the following sentences (1.0 pt/each)</div>';
-        html += '<div class="q-box"><div class="q-text">9. Study hard or you won\'t pass the final exam.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ If</span><input type="text" id="ans-9" style="margin:0;" placeholder="you study hard, ..."></div></div>';
-        html += '<div class="q-box"><div class="q-text">10. She will hang out with her friends unless it rains.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ She</span><input type="text" id="ans-10" style="margin:0;" placeholder="will hang out with ..."></div></div>';
+        html += '<div class="q-box"><div class="q-text">9. Study hard or you won\'t pass the final exam.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ If</span><input type="text" id="ans-9" style="margin:0;" placeholder="you don\'t study hard, ..."></div></div>';
+html += '<div class="q-box"><div class="q-text">10. She will hang out with her friends unless it rains.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ She</span><input type="text" id="ans-10" style="margin:0;" placeholder="will hang out with ..."></div></div>';
         body.innerHTML = html;
 
         timerId = setInterval(function() {
@@ -171,24 +180,27 @@
         document.getElementById("done-screen").classList.remove("hidden");
         document.getElementById("done-msg").innerHTML = "Học sinh: <strong>" + data.name + "</strong> – Lớp: <strong>" + data.className + "</strong>";
         document.getElementById("score-display").innerText = data.totalScore + " / 10.0 điểm";
-        document.getElementById("sub-score-display").innerHTML = "• Trắc nghiệm (Câu 1–8): " + data.mcqScore + " / 8.0đ<br>• Tự luận (Câu 9–10): " + data.writtenScore + " / 2.0đ (Câu 9: " + data.p9 + "đ | Câu 10: " + data.p10 + "đ)";
-        // Hiển thị chi tiết câu tự luận & đáp án đúng nếu làm sai
+        document.getElementById("sub-score-display").innerHTML =
+            "• <strong>Trắc nghiệm (Câu 1–8):</strong> " + data.mcqScore + " / 8.0đ<br>" +
+            "• <strong>Tự luận (Câu 9–10):</strong> " + data.writtenScore + " / 2.0đ (Câu 9: " + data.p9 + "đ | Câu 10: " + data.p10 + "đ)";
+
         var isQ9Right = parseFloat(data.p9) > 0;
         var isQ10Right = parseFloat(data.p10) > 0;
-        var raw9 = (data.q9 || "(Trống)").replace(/\s*\[.*?\]$/, "");
-        var raw10 = (data.q10 || "(Trống)").replace(/\s*\[.*?\]$/, "");
+        var raw9 = (data.q9 || "(Trống)").replace(/\s*\[.*?\]$/, "").replace(/^if\s+/i, "");
+        var raw10 = (data.q10 || "(Trống)").replace(/\s*\[.*?\]$/, "").replace(/^she\s+/i, "");
+
         var reviewHtml = '<div style="font-weight:bold; color:#1a73e8; margin-bottom:8px;">CHI TIẾT PHẦN TỰ LUẬN (II. REWRITE):</div>';
 
-         // Câu 9 (Từ khóa mở đầu: If ...)
+        // Câu 9
         reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
         reviewHtml += '<div><strong>Câu 9:</strong> Study hard or you won\'t pass the final exam.</div>';
         reviewHtml += '<div>Bài làm của em: <em>If ' + raw9 + '</em> — ' + (isQ9Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
         if (!isQ9Right) {
-        reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án đúng:</strong> If <b>you don\'t study hard, you won\'t pass the final exam.</b> <em>(hoặc: If you study hard, you will pass the final exam.)</em></div>';
+            reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án đúng:</strong> If <b>you don\'t study hard, you won\'t pass the final exam.</b> <em>(hoặc: If you study hard, you will pass the final exam.)</em></div>';
         }
         reviewHtml += '</div>';
 
-        // Câu 10 (Từ khóa mở đầu: She ...)
+        // Câu 10
         reviewHtml += '<div>';
         reviewHtml += '<div><strong>Câu 10:</strong> She will hang out with her friends unless it rains.</div>';
         reviewHtml += '<div>Bài làm của em: <em>She ' + raw10 + '</em> — ' + (isQ10Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
