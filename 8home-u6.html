@@ -45,7 +45,7 @@
 
         <button class="btn" id="start-btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
         <div style="text-align: right; margin-top: 12px;">
-            <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px; user-select:none;" title="GV mở khóa">🔒</span>
+            <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px; user-select:none;" title="For Teacher To Unlock">🔒</span>
         </div>
     </div>
 
@@ -68,7 +68,7 @@
         <div id="written-review" style="text-align:left; background:#fff; border:1.5px solid #e0e0e0; border-radius:8px; padding:14px; margin-bottom:15px; font-size:15px; line-height:1.5;"></div>
         <p style="color:#d93025; font-size:14px;">
             Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa lượt làm bài của em.
-            <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px; user-select:none;" title="GV mở khóa">🔒</span>
+            <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px; user-select:none;" title="For Teacher To Unlock">🔒</span>
         </p>
     </div>
 </div>
@@ -402,7 +402,7 @@
     }
 
     function moKhoaChoHocSinh() {
-        var pass = prompt("🔑 DÀNH CHO GIÁO VIÊN:\nNhập mật khẩu để xóa dữ liệu và mở khóa làm lại:");
+        var pass = prompt("🔑 FOR TEACHER:\nEnter passcode to clear data and unlock:");
         if (!pass) return;
 
         var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -431,7 +431,7 @@
                 alert("✔ Đã mở khóa thành công cho: " + targetName + " (" + targetClass + ")!");
                 location.reload();
             } else {
-                alert("❌ " + (res.message || "Sai mật khẩu Giáo viên hoặc không tìm thấy dữ liệu!"));
+                alert("❌ " + (res.message || "Wrong passcode or no data found!"));
             }
         })
         .catch(function() {
