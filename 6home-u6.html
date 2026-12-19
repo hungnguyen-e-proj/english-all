@@ -389,7 +389,7 @@
     }
 
     function moKhoaChoHocSinh() {
-        var pass = prompt("🔑 DÀNH CHO GIÁO VIÊN:\nNhập mật khẩu để xóa dữ liệu và cho phép học sinh này làm lại bài:");
+        var pass = prompt("🔑 FOR TEACHER:\nUnlock");
         if (!pass) return;
 
         var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
