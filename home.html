@@ -145,6 +145,8 @@
                 STUDENT_DATA = data;
                 classSelect.innerHTML = '<option value="">-- Nhấn để chọn Lớp --</option>';
                 for (var cls in STUDENT_DATA) {
+                    // Chỉ thêm vào danh sách nếu tên lớp bắt đầu là 8 (vd: 8A...)
+                    if (String(cls).trim().startsWith("8")) {
                     var opt = document.createElement("option");
                     opt.value = cls;
                     opt.text = "Lớp " + cls;
