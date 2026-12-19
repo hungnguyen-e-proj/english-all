@@ -388,14 +388,17 @@
         }
     }
 
-    function moKhoaChoHocSinh() {
-        var pass = prompt("🔑 FOR TEACHER:\nUnlock");
+   function moKhoaChoHocSinh() {
+        var pass = prompt("🔑 FOR TEACHER:\nEnter password to unlock:");
         if (!pass) return;
 
         var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        if (!saved.name || !saved.className) {
-            localStorage.removeItem(STORAGE_KEY);
-            location.reload();
+        // Lấy tên từ bộ nhớ (nếu đã nộp) HOẶC lấy trực tiếp từ ô đang chọn trên màn hình đăng nhập
+        var targetName = saved.name || document.getElementById("st-name").value.trim();
+        var targetClass = saved.className || document.getElementById("st-class").value.trim();
+
+        if (!targetName || !targetClass) {
+            alert("⚠️ Vui lòng chọn Lớp và Họ tên cần mở khóa trên màn hình trước rồi bấm ổ khóa 🔒!");
             return;
         }
 
@@ -404,8 +407,8 @@
             body: JSON.stringify({
                 action: "mo_khoa",
                 password: pass,
-                name: saved.name,
-                className: saved.className,
+                name: targetName,
+                className: targetClass,
                 testId: TEST_ID
             })
         })
@@ -413,10 +416,10 @@
         .then(function(res) {
             if (res.status === "UNLOCKED") {
                 localStorage.removeItem(STORAGE_KEY);
-                alert("✔ Đã mở khóa thành công trên cả Google Sheets và điện thoại! Trang sẽ tải lại để làm bài.");
+                alert("✔ Đã mở khóa thành công cho: " + targetName + " (" + targetClass + ")!");
                 location.reload();
             } else {
-                alert("❌ " + (res.message || "Mật khẩu không đúng!"));
+                alert("❌ " + (res.message || "Sai mật khẩu Giáo viên!"));
             }
         })
         .catch(function() {
