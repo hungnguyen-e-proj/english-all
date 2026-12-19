@@ -66,8 +66,16 @@
 </div>
 
 <script>
-    var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzk-1OExRzWdzMSEchJioGTaE2ZNTIZt7Sw6kLy2HqQe2MG_muQ0I9cLfFp-2bPpnIN/exec";
-    var STORAGE_KEY = "6home-u6";
+    var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMERcIXILsfIlm01kMj0z8BVapHGh7CdkKNyjVS3FXAYltqohqOo1THdzh5_C7sjgr/exec";
+
+    // Tự động lấy tên file trên GitHub làm mã nhận diện riêng (VD: "english_all_6home_u6")
+    var AUTO_PATH_ID = window.location.pathname
+        .replace(/^\/|\/$/g, "")
+        .replace(/\.html$/i, "")
+        .replace(/[^a-zA-Z0-9]/g, "_") || "6home_u6";
+
+    var TEST_ID = AUTO_PATH_ID;
+    var STORAGE_KEY = "Quiz_" + AUTO_PATH_ID;
 
     var TOTAL_TIME = 600;
     var timeLeft = TOTAL_TIME;
@@ -180,37 +188,71 @@
         }
     };
 
-    function startTest() {
+        function startTest() {
         var name = document.getElementById("st-name").value.trim();
         var cls = document.getElementById("st-class").value.trim();
         if (!name || !cls) { alert("Vui lòng nhập đầy đủ Họ tên và Lớp!"); return; }
 
-        document.getElementById("login-screen").classList.add("hidden");
-        document.getElementById("test-screen").classList.remove("hidden");
-        document.getElementById("st-info").innerText = name + " (" + cls + ")";
+        var startBtn = document.querySelector("#login-screen .btn");
+        startBtn.disabled = true;
+        startBtn.innerText = "⏳ Đang kiểm tra quyền làm bài...";
 
-        var body = document.getElementById("quiz-body");
-        var html = "";
-        for (var i = 0; i < mcqs.length; i++) {
-            var item = mcqs[i];
-            if (item.part) html += '<div class="sec-title">' + item.part + '</div>';
-            html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
-            for (var j = 0; j < item.opts.length; j++) {
-                html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "bat_dau",
+                name: name,
+                className: cls,
+                testId: TEST_ID
+            })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(result) {
+            if (result.status === "BLOCKED") {
+                alert(result.message);
+                startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
+                return;
             }
-            html += '</div>';
-        }
-        html += '<div class="sec-title">II. Rewrite the following sentences without changing their original meanings (1.0 pt/each)</div>';
-        html += '<div class="q-box"><div class="q-text">9. It is a good idea for students to arrive at school on time.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Students should</span><input type="text" id="ans-9" style="margin:0;" placeholder="arrive at school on time."></div></div>';
-        html += '<div class="q-box"><div class="q-text">10. It is not good for children to eat too much sweet food at Tet.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Children shouldn\'t</span><input type="text" id="ans-10" style="margin:0;" placeholder="eat too much sweet food at Tet."></div></div>';
-        body.innerHTML = html;
+            if (result.status !== "ALLOWED") {
+                alert("Lỗi phản hồi từ hệ thống: " + (result.message || "Vui lòng thử lại!"));
+                startBtn.disabled = false;
+                startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
+                return;
+            }
 
-        timerId = setInterval(function() {
-            timeLeft--;
-            var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-            document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
-            if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
-        }, 1000);
+            // HỢP LỆ -> MỞ ĐỀ VÀ TÍNH GIỜ
+            document.getElementById("login-screen").classList.add("hidden");
+            document.getElementById("test-screen").classList.remove("hidden");
+            document.getElementById("st-info").innerText = name + " (" + cls + ")";
+
+            var body = document.getElementById("quiz-body");
+            var html = "";
+            for (var i = 0; i < mcqs.length; i++) {
+                var item = mcqs[i];
+                if (item.part) html += '<div class="sec-title">' + item.part + '</div>';
+                html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
+                for (var j = 0; j < item.opts.length; j++) {
+                    html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
+                }
+                html += '</div>';
+            }
+            html += '<div class="sec-title">II. Rewrite the following sentences without changing their original meanings (1.0 pt/each)</div>';
+            html += '<div class="q-box"><div class="q-text">9. It is a good idea for students to arrive at school on time.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Students should</span><input type="text" id="ans-9" style="margin:0;" placeholder="arrive at school on time."></div></div>';
+            html += '<div class="q-box"><div class="q-text">10. It is not good for children to eat too much sweet food at Tet.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Children shouldn\'t</span><input type="text" id="ans-10" style="margin:0;" placeholder="eat too much sweet food at Tet."></div></div>';
+            body.innerHTML = html;
+
+            timerId = setInterval(function() {
+                timeLeft--;
+                var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+                document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+                if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
+            }, 1000);
+        })
+        .catch(function() {
+            alert("Lỗi kết nối mạng! Vui lòng kiểm tra đường truyền và bấm Bắt đầu lại.");
+            startBtn.disabled = false;
+            startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
+        });
     }
 
     function pick(qId, optIdx) {
@@ -297,6 +339,8 @@
         var finalTotal = (correctMcq + wRes.totalWritten).toFixed(1);
 
         var payload = {
+            action: "nop_bai",
+            testId: TEST_ID,
             name: document.getElementById("st-name").value.trim(),
             className: document.getElementById("st-class").value.trim(),
             totalScore: finalTotal,
@@ -307,7 +351,7 @@
             q9: (q9Text || "(Trống)") + " [" + wRes.p9 + "đ]",
             q10: (q10Text || "(Trống)") + " [" + wRes.p10 + "đ]",
             details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", "),
-            choice: userChoices
+            choices: userChoices
         };
 
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
