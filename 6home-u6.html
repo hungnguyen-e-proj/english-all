@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ENGLISH 6 – UNIT 6 QUIZ  (10.0 Points)</title>
+    <title>ENGLISH 6 – UNIT 6 QUIZ (10.0 Points)</title>
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
         body { background: #f0f2f5; margin: 0; padding: 12px; display: flex; justify-content: center; }
@@ -12,7 +12,7 @@
         u { font-weight: bold; text-decoration-thickness: 2px; }
         input[type="text"] { width: 100%; padding: 12px; margin: 8px 0 15px 0; border: 1.5px solid #ccc; border-radius: 8px; font-size: 16px; }
         .btn { width: 100%; background: #1a73e8; color: #fff; border: none; padding: 14px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; }
-        .btn:disabled { background: #9aa0a6; }
+        .btn:disabled { background: #9aa0a6; cursor: not-allowed; }
         .top-bar { position: sticky; top: 0; background: #fff; padding: 10px 0; border-bottom: 2px solid #1a73e8; display: flex; justify-content: space-between; align-items: center; z-index: 10; margin-bottom: 15px; }
         .timer { background: #fce8e6; color: #d93025; font-weight: bold; padding: 6px 14px; border-radius: 20px; font-size: 16px; }
         .sec-title { background: #e8f0fe; color: #1a73e8; font-weight: bold; padding: 8px 12px; border-left: 4px solid #1a73e8; margin: 18px 0 12px 0; font-size: 15px; }
@@ -28,26 +28,28 @@
 </head>
 <body>
 <div class="card">
-        
-        <div id="login-screen">
-        <h1>ENGLISH 6 – UNIT 6 QUIZ </h1>
-        <p style="color:#555; font-size:15px;">• Thời gian làm bài: <strong>10 phút</strong> (Part 1 & Part 2 – Thang điểm 10).<br>• Lưu ý: Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong>.</p>
+    <!-- MÀN HÌNH ĐĂNG NHẬP -->
+    <div id="login-screen">
+        <h1>ENGLISH 6 – UNIT 6 QUIZ</h1>
+        <p style="color:#555; font-size:15px;">• Thời gian làm bài: <strong>10 phút</strong> (Part 1 & Part 2 – Thang điểm 10).<br>• Lưu ý: Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong> trên mọi thiết bị.</p>
         
         <label><strong>Chọn Lớp của em:</strong></label>
-        <select id="st-class" onchange="updateStudentList()" style="width:100%; padding:12px; margin:8px 0 15px 0; border:1.5px solid #ccc; border-radius:8px; font-size:16px; background:#fff;">
-        <option value="">⏳ Đang tải danh sách lớp từ hệ thống...</option>
+        <select id="st-class" onchange="updateStudentList()" style="width:100%; padding:12px; margin:8px 0 15px 0; border:1.5px solid #ccc; border-radius:8px; font-size:16px; background:#fff;" disabled>
+            <option value="">⏳ Đang tải danh sách lớp từ hệ thống...</option>
         </select>
 
         <label><strong>Chọn Họ và tên:</strong></label>
         <select id="st-name" style="width:100%; padding:12px; margin:8px 0 15px 0; border:1.5px solid #ccc; border-radius:8px; font-size:16px; background:#fff;" disabled>
-        <option value="">-- Vui lòng chọn Lớp trước --</option>
+            <option value="">-- Vui lòng chọn Lớp trước --</option>
         </select>
 
         <button class="btn" id="start-btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
         <div style="text-align: right; margin-top: 12px;">
-        <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px; user-select:none;" title="For T%">🔒</span> 
+            <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px; user-select:none;" title="GV mở khóa">🔒</span>
+        </div>
     </div>
 
+    <!-- MÀN HÌNH LÀM BÀI -->
     <div id="test-screen" class="hidden">
         <div class="top-bar">
             <span id="st-info" style="font-weight:bold; color:#333;"></span>
@@ -57,6 +59,7 @@
         <button class="btn" id="submit-btn" onclick="submitTest(false)">NỘP BÀI & GỬI ĐIỂM ✔</button>
     </div>
 
+    <!-- MÀN HÌNH KẾT QUẢ -->
     <div id="done-screen" class="result-box hidden">
         <h1 style="color:#137333;">✔ ĐÃ NỘP BÀI THÀNH CÔNG!</h1>
         <p id="done-msg"></p>
@@ -64,8 +67,8 @@
         <div class="sub-score" id="sub-score-display"></div>
         <div id="written-review" style="text-align:left; background:#fff; border:1.5px solid #e0e0e0; border-radius:8px; padding:14px; margin-bottom:15px; font-size:15px; line-height:1.5;"></div>
         <p style="color:#d93025; font-size:14px;">
-        Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa bài làm của em.
-        <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px ;user-select:none;" title="For T%">🔒</span>
+            Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa lượt làm bài của em.
+            <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px; user-select:none;" title="GV mở khóa">🔒</span>
         </p>
     </div>
 </div>
@@ -73,7 +76,7 @@
 <script>
     var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMERcIXILsfIlm01kMj0z8BVapHGh7CdkKNyjVS3FXAYltqohqOo1THdzh5_C7sjgr/exec";
 
-    // Tự động lấy tên file trên GitHub làm mã nhận diện riêng (VD: "english_all_6home_u6")
+    // Tự động lấy tên file trên GitHub làm mã nhận diện riêng
     var AUTO_PATH_ID = window.location.pathname
         .replace(/^\/|\/$/g, "")
         .replace(/\.html$/i, "")
@@ -98,13 +101,9 @@
         { id: 8, q: "8. We should ______ our grandparents and wish them good health at Tet.", opts: ["A. visit", "B. visiting", "C. visited", "D. visits"], ans: 0 }
     ];
 
-    // Bộ lọc chuẩn hóa chung cho cả bài làm HS và đáp án mẫu
     function normalize(str) {
         return str.toLowerCase()
             .replace(/’/g, "'")
-            .replace(/\bwon't\b/g, "will not")
-            .replace(/\bdoesn't\b/g, "does not")
-            .replace(/\bdon't\b/g, "do not")
             .replace(/\bshouldn't\b/g, "should not")
             .replace(/[.,!?;:'"→\-]/g, " ")
             .replace(/\s+/g, " ")
@@ -122,7 +121,6 @@
 
         var rawValid10 = [
             "eat too much sweet food at tet",
-            "eat too much sweet food during tet",
             "children shouldn't eat too much sweet food at tet",
             "children should not eat too much sweet food at tet"
         ];
@@ -137,7 +135,6 @@
 
     var STUDENT_DATA = {};
 
-        // Tự động lấy danh sách Lớp & Học sinh từ Google Sheets (Chỉ hiển thị khối 6)
     function loadStudentsFromSheet() {
         var classSelect = document.getElementById("st-class");
         fetch(GOOGLE_SCRIPT_URL)
@@ -150,7 +147,6 @@
                 STUDENT_DATA = data;
                 classSelect.innerHTML = '<option value="">-- Nhấn để chọn Lớp --</option>';
                 for (var cls in STUDENT_DATA) {
-                    // Chỉ thêm vào danh sách nếu tên lớp bắt đầu bằng số 6 (VD: 6A7, 6A8...)
                     if (String(cls).trim().startsWith("6")) {
                         var opt = document.createElement("option");
                         opt.value = cls;
@@ -165,7 +161,6 @@
             });
     }
 
-    // Lọc danh sách học sinh theo Lớp đã chọn
     function updateStudentList() {
         var selectedClass = document.getElementById("st-class").value;
         var nameSelect = document.getElementById("st-name");
@@ -189,19 +184,22 @@
     }
 
     window.onload = function() {
-        loadStudentsFromSheet(); // Gọi dữ liệu từ Google Sheets ngay khi mở trang
+        loadStudentsFromSheet();
         var saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
             showDoneScreen(JSON.parse(saved));
         }
     };
 
-        function startTest() {
+    function startTest() {
         var name = document.getElementById("st-name").value.trim();
         var cls = document.getElementById("st-class").value.trim();
-        if (!name || !cls) { alert("Vui lòng nhập đầy đủ Họ tên và Lớp!"); return; }
+        if (!name || !cls) {
+            alert("Vui lòng chọn đầy đủ Lớp và Họ tên!");
+            return;
+        }
 
-        var startBtn = document.querySelector("#login-screen .btn");
+        var startBtn = document.getElementById("start-btn");
         startBtn.disabled = true;
         startBtn.innerText = "⏳ Đang kiểm tra quyền làm bài...";
 
@@ -228,7 +226,7 @@
                 return;
             }
 
-            // HỢP LỆ -> MỞ ĐỀ VÀ TÍNH GIỜ
+            // MỞ ĐỀ VÀ HIỂN THỊ CÂU HỎI
             document.getElementById("login-screen").classList.add("hidden");
             document.getElementById("test-screen").classList.remove("hidden");
             document.getElementById("st-info").innerText = name + " (" + cls + ")";
@@ -329,7 +327,7 @@
         clearInterval(timerId);
         var btn = document.getElementById("submit-btn");
         btn.disabled = true;
-        btn.innerText = "Đang chấm điểm & gửi kết quả...";
+        btn.innerText = "⏳ Đang chấm điểm & gửi kết quả...";
 
         var correctMcq = 0;
         var detailList = [];
@@ -362,21 +360,30 @@
             choices: userChoices
         };
 
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-
         fetch(GOOGLE_SCRIPT_URL, {
             method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
-        }).finally(function() {
-            showDoneScreen(payload);
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(result) {
+            if (result.status === "success") {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                showDoneScreen(payload);
+            } else {
+                throw new Error("Lưu điểm thất bại");
+            }
+        })
+        .catch(function() {
+            alert("Lỗi kết nối mạng khi gửi điểm! Em đừng thoát trang, hãy kiểm tra lại mạng và bấm nút NỘP BÀI lại nhé.");
+            btn.disabled = false;
+            btn.innerText = "NỘP BÀI & GỬI ĐIỂM ✔";
         });
     }
-        var gvClickCount = 0;
+
+    // NÚT BÍ MẬT MỞ KHÓA DÀNH CHO GIÁO VIÊN (NHẤN NHANH 3 LẦN VÀO 🔒)
+    var gvClickCount = 0;
     var gvClickTimer = null;
 
-    // Bấm 3 lần liên tiếp vào ổ khóa 🔒 để mở hộp thoại mật khẩu GV
     function demLanBamGV() {
         gvClickCount++;
         clearTimeout(gvClickTimer);
@@ -388,12 +395,11 @@
         }
     }
 
-   function moKhoaChoHocSinh() {
-        var pass = prompt("🔑 FOR TEACHER:\nEnter password to unlock:");
+    function moKhoaChoHocSinh() {
+        var pass = prompt("🔑 DÀNH CHO GIÁO VIÊN:\nNhập mật khẩu để xóa dữ liệu và mở khóa làm lại:");
         if (!pass) return;
 
         var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        // Lấy tên từ bộ nhớ (nếu đã nộp) HOẶC lấy trực tiếp từ ô đang chọn trên màn hình đăng nhập
         var targetName = saved.name || document.getElementById("st-name").value.trim();
         var targetClass = saved.className || document.getElementById("st-class").value.trim();
 
@@ -419,7 +425,7 @@
                 alert("✔ Đã mở khóa thành công cho: " + targetName + " (" + targetClass + ")!");
                 location.reload();
             } else {
-                alert("❌ " + (res.message || "Sai mật khẩu Giáo viên!"));
+                alert("❌ " + (res.message || "Sai mật khẩu Giáo viên hoặc không tìm thấy dữ liệu!"));
             }
         })
         .catch(function() {
@@ -429,4 +435,3 @@
 </script>
 </body>
 </html>
-
