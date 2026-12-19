@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ENGLISH 8 – UNIT 6 QUIZ  (10.0 Points)</title>
+    <title>ENGLISH 8 – UNIT 6 QUIZ (10.0 Points)</title>
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
         body { background: #f0f2f5; margin: 0; padding: 12px; display: flex; justify-content: center; }
@@ -12,7 +12,7 @@
         u { font-weight: bold; text-decoration-thickness: 2px; }
         input[type="text"] { width: 100%; padding: 12px; margin: 8px 0 15px 0; border: 1.5px solid #ccc; border-radius: 8px; font-size: 16px; }
         .btn { width: 100%; background: #1a73e8; color: #fff; border: none; padding: 14px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; }
-        .btn:disabled { background: #9aa0a6; }
+        .btn:disabled { background: #9aa0a6; cursor: not-allowed; }
         .top-bar { position: sticky; top: 0; background: #fff; padding: 10px 0; border-bottom: 2px solid #1a73e8; display: flex; justify-content: space-between; align-items: center; z-index: 10; margin-bottom: 15px; }
         .timer { background: #fce8e6; color: #d93025; font-weight: bold; padding: 6px 14px; border-radius: 20px; font-size: 16px; }
         .sec-title { background: #e8f0fe; color: #1a73e8; font-weight: bold; padding: 8px 12px; border-left: 4px solid #1a73e8; margin: 18px 0 12px 0; font-size: 15px; }
@@ -29,21 +29,21 @@
 <body>
 <div class="card">
         
-        <div id="login-screen">
-        <h1>ENGLISH 8 – UNIT 6 QUIZ </h1>
-        <p style="color:#555; font-size:15px;">• Thời gian làm bài: <strong>10 phút</strong> (Part 1 & Part 2 – Thang điểm 10).<br>• Lưu ý: Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong>.</p>
+    <div id="login-screen">
+        <h1>ENGLISH 8 – UNIT 6 QUIZ</h1>
+        <p style="color:#555; font-size:15px;">• Thời gian làm bài: <strong>10 phút</strong> (Part 1 & Part 2 – Thang điểm 10).<br>• Lưu ý: Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong> trên mọi thiết bị.</p>
         
         <label><strong>Chọn Lớp của em:</strong></label>
-        <select id="st-class" onchange="updateStudentList()" style="width:100%; padding:12px; margin:8px 0 15px 0; border:1.5px solid #ccc; border-radius:8px; font-size:16px; background:#fff;">
-        <option value="">⏳ Đang tải danh sách lớp từ hệ thống...</option>
+        <select id="st-class" onchange="updateStudentList()" style="width:100%; padding:12px; margin:8px 0 15px 0; border:1.5px solid #ccc; border-radius:8px; font-size:16px; background:#fff;" disabled>
+            <option value="">⏳ Đang tải danh sách lớp từ hệ thống...</option>
         </select>
 
         <label><strong>Chọn Họ và tên:</strong></label>
         <select id="st-name" style="width:100%; padding:12px; margin:8px 0 15px 0; border:1.5px solid #ccc; border-radius:8px; font-size:16px; background:#fff;" disabled>
-        <option value="">-- Vui lòng chọn Lớp trước --</option>
+            <option value="">-- Vui lòng chọn Lớp trước --</option>
         </select>
 
-        <button class="btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
+        <button class="btn" id="start-btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
     </div>
 
     <div id="test-screen" class="hidden">
@@ -61,13 +61,21 @@
         <div class="score" id="score-display"></div>
         <div class="sub-score" id="sub-score-display"></div>
         <div id="written-review" style="text-align:left; background:#fff; border:1.5px solid #e0e0e0; border-radius:8px; padding:14px; margin-bottom:15px; font-size:15px; line-height:1.5;"></div>
-        <p style="color:#d93025; font-size:14px;">Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa bài làm trên thiết bị này.</p>
+        <p style="color:#d93025; font-size:14px;">Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa lượt làm bài của em.</p>
     </div>
 </div>
 
 <script>
     var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzk-1OExRzWdzMSEchJioGTaE2ZNTIZt7Sw6kLy2HqQe2MG_muQ0I9cLfFp-2bPpnIN/exec";
-    var STORAGE_KEY = "Quiz-e8-u6-home";
+
+    // TỰ ĐỘNG TẠO MÃ BÀI & STORAGE_KEY THEO ĐƯỜNG DẪN FILE TRÊN GITHUB (Dùng chung cho mọi khối lớp)
+    var AUTO_PATH_ID = window.location.pathname
+        .replace(/^\/|\/$/g, "")
+        .replace(/\.html$/i, "")
+        .replace(/[^a-zA-Z0-9]/g, "_") || "Quiz_Default";
+
+    var TEST_ID = AUTO_PATH_ID;
+    var STORAGE_KEY = "Quiz_" + AUTO_PATH_ID;
 
     var TOTAL_TIME = 600;
     var timeLeft = TOTAL_TIME;
@@ -85,7 +93,6 @@
         { id: 8, q: "8. ________ you hurry up, you will miss the last bus to the city centre.", opts: ["A. If", "B. When", "C. Unless", "D. Because"], ans: 2 }
     ];
 
-    // Bộ lọc chuẩn hóa chung cho cả bài làm HS và đáp án mẫu
     function normalize(str) {
         return str.toLowerCase()
             .replace(/’/g, "'")
@@ -103,25 +110,16 @@
 
         var rawValid9 = [
             "you don't study hard, you won't pass the final exam",
-            "you don't study hard, you won't pass the final exam",
-            "you do not study hard, you will not pass the final exam",
             "you do not study hard, you will not pass the final exam",
             "you don't study hard, you will not pass the final exam",
-            "you don't study hard, you will not pass the final exam",
             "you study hard, you will pass the final exam",
-            "you study hard, you will pass the final exam",
-            "you study hard, you will pass the exam",
             "you study hard, you will pass the exam"
         ];
 
         var rawValid10 = [
             "will hang out with her friends if it doesn't rain",
-            "will hang out with her friends if it doesn't rain",
-            "will hang out with her friends if it does not rain",
             "will hang out with her friends if it does not rain",
             "won't hang out with her friends if it rains",
-            "won't hang out with her friends if it rains",
-            "will not hang out with her friends if it rains",
             "will not hang out with her friends if it rains"
         ];
 
@@ -135,7 +133,6 @@
 
     var STUDENT_DATA = {};
 
-    // Tự động lấy danh sách Lớp & Học sinh từ Google Sheets
     function loadStudentsFromSheet() {
         var classSelect = document.getElementById("st-class");
         fetch(GOOGLE_SCRIPT_URL)
@@ -160,7 +157,6 @@
             });
     }
 
-    // Lọc danh sách học sinh theo Lớp đã chọn
     function updateStudentList() {
         var selectedClass = document.getElementById("st-class").value;
         var nameSelect = document.getElementById("st-name");
@@ -184,18 +180,58 @@
     }
 
     window.onload = function() {
-        loadStudentsFromSheet(); // Gọi dữ liệu từ Google Sheets ngay khi mở trang
+        loadStudentsFromSheet();
         var saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
             showDoneScreen(JSON.parse(saved));
         }
     };
 
+    // KIỂM TRA TRÊN GOOGLE SHEETS TRƯỚC KHI CHO LÀM BÀI (CHẶN MƯỢN ĐIỆN THOẠI KHÁC)
     function startTest() {
         var name = document.getElementById("st-name").value.trim();
         var cls = document.getElementById("st-class").value.trim();
-        if (!name || !cls) { alert("Vui lòng nhập đầy đủ Họ tên và Lớp!"); return; }
+        if (!name || !cls) {
+            alert("Vui lòng chọn đầy đủ Lớp và Họ tên!");
+            return;
+        }
 
+        var startBtn = document.getElementById("start-btn");
+        startBtn.disabled = true;
+        startBtn.innerText = "⏳ Đang kiểm tra quyền làm bài...";
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "bat_dau",
+                name: name,
+                className: cls,
+                testId: TEST_ID
+            })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(result) {
+            if (result.status === "BLOCKED") {
+                alert(result.message);
+                startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
+                return;
+            }
+            if (result.status === "ALLOWED") {
+                renderQuiz(name, cls);
+            } else {
+                alert("Lỗi phản hồi từ hệ thống, vui lòng thử lại!");
+                startBtn.disabled = false;
+                startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
+            }
+        })
+        .catch(function() {
+            alert("Lỗi kết nối mạng! Vui lòng kiểm tra đường truyền và bấm Bắt đầu lại.");
+            startBtn.disabled = false;
+            startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
+        });
+    }
+
+    function renderQuiz(name, cls) {
         document.getElementById("login-screen").classList.add("hidden");
         document.getElementById("test-screen").classList.remove("hidden");
         document.getElementById("st-info").innerText = name + " (" + cls + ")";
@@ -233,7 +269,7 @@
         document.getElementById("opt_" + qId + "_" + optIdx).classList.add("selected");
     }
 
-        function showDoneScreen(data) {
+    function showDoneScreen(data) {
         document.getElementById("login-screen").classList.add("hidden");
         document.getElementById("test-screen").classList.add("hidden");
         document.getElementById("done-screen").classList.remove("hidden");
@@ -245,7 +281,6 @@
 
         var reviewHtml = '<div style="font-weight:bold; color:#1a73e8; margin-bottom:10px; border-bottom:2px solid #e8f0fe; padding-bottom:6px;">I. CHI TIẾT PHẦN TRẮC NGHIỆM (CÂU 1–8):</div>';
 
-        // Vòng lặp hiển thị đáp án của 8 câu trắc nghiệm
         var savedChoices = data.choices || {};
         for (var i = 0; i < mcqs.length; i++) {
             var q = mcqs[i];
@@ -265,7 +300,6 @@
             reviewHtml += '</div>';
         }
 
-        // Phần tự luận (Câu 9 & Câu 10)
         reviewHtml += '<div style="font-weight:bold; color:#1a73e8; margin:14px 0 10px 0; border-bottom:2px solid #e8f0fe; padding-bottom:6px;">II. CHI TIẾT PHẦN TỰ LUẬN (CÂU 9–10):</div>';
 
         var isQ9Right = parseFloat(data.p9) > 0;
@@ -273,14 +307,12 @@
         var raw9 = (data.q9 || "(Trống)").replace(/\s*\[.*?\]$/, "").replace(/^if\s+/i, "");
         var raw10 = (data.q10 || "(Trống)").replace(/\s*\[.*?\]$/, "").replace(/^she\s+/i, "");
 
-        // Câu 9
         reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
         reviewHtml += '<div><strong>Câu 9:</strong> Study hard or you won\'t pass the final exam.</div>';
         reviewHtml += '<div>Bài làm của em: <em>If ' + raw9 + '</em> — ' + (isQ9Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
         reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án chuẩn:</strong> If <b>you don\'t study hard, you won\'t pass the final exam.</b> <em>(hoặc: If you study hard, you will pass the final exam.)</em></div>';
         reviewHtml += '</div>';
 
-        // Câu 10
         reviewHtml += '<div>';
         reviewHtml += '<div><strong>Câu 10:</strong> She will hang out with her friends unless it rains.</div>';
         reviewHtml += '<div>Bài làm của em: <em>She ' + raw10 + '</em> — ' + (isQ10Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
@@ -294,7 +326,7 @@
         clearInterval(timerId);
         var btn = document.getElementById("submit-btn");
         btn.disabled = true;
-        btn.innerText = "Đang chấm điểm & gửi kết quả...";
+        btn.innerText = "⏳ Đang chấm điểm & gửi kết quả...";
 
         var correctMcq = 0;
         var detailList = [];
@@ -312,6 +344,8 @@
         var finalTotal = (correctMcq + wRes.totalWritten).toFixed(1);
 
         var payload = {
+            action: "nop_bai",
+            testId: TEST_ID,
             name: document.getElementById("st-name").value.trim(),
             className: document.getElementById("st-class").value.trim(),
             totalScore: finalTotal,
@@ -321,19 +355,28 @@
             p10: wRes.p10.toFixed(1),
             q9: (q9Text || "(Trống)") + " [" + wRes.p9 + "đ]",
             q10: (q10Text || "(Trống)") + " [" + wRes.p10 + "đ]",
-            details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", "),
-            choice: userChoices
-        };
 
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", "),
+            choices: userChoices
+        };
 
         fetch(GOOGLE_SCRIPT_URL, {
             method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
-        }).finally(function() {
-            showDoneScreen(payload);
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(result) {
+            if (result.status === "success") {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                showDoneScreen(payload);
+            } else {
+                throw new Error("Máy chủ chưa xác nhận lưu điểm");
+            }
+        })
+        .catch(function() {
+            alert("Lỗi kết nối mạng khi gửi điểm! Em đừng thoát trang, hãy kiểm tra lại mạng và bấm nút NỘP BÀI lại nhé.");
+            btn.disabled = false;
+            btn.innerText = "NỘP BÀI & GỬI ĐIỂM ✔";
         });
     }
 </script>
