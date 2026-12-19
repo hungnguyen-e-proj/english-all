@@ -132,7 +132,7 @@
 
     var STUDENT_DATA = {};
 
-    // Tự động lấy danh sách Lớp & Học sinh từ Google Sheets
+        // Tự động lấy danh sách Lớp & Học sinh từ Google Sheets (Chỉ hiển thị khối 6)
     function loadStudentsFromSheet() {
         var classSelect = document.getElementById("st-class");
         fetch(GOOGLE_SCRIPT_URL)
@@ -145,10 +145,13 @@
                 STUDENT_DATA = data;
                 classSelect.innerHTML = '<option value="">-- Nhấn để chọn Lớp --</option>';
                 for (var cls in STUDENT_DATA) {
-                    var opt = document.createElement("option");
-                    opt.value = cls;
-                    opt.text = "Lớp " + cls;
-                    classSelect.appendChild(opt);
+                    // Chỉ thêm vào danh sách nếu tên lớp bắt đầu bằng số 6 (VD: 6A7, 6A8...)
+                    if (String(cls).trim().startsWith("6")) {
+                        var opt = document.createElement("option");
+                        opt.value = cls;
+                        opt.text = "Lớp " + cls;
+                        classSelect.appendChild(opt);
+                    }
                 }
                 classSelect.disabled = false;
             })
