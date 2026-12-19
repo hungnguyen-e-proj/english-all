@@ -61,7 +61,9 @@
         <div class="score" id="score-display"></div>
         <div class="sub-score" id="sub-score-display"></div>
         <div id="written-review" style="text-align:left; background:#fff; border:1.5px solid #e0e0e0; border-radius:8px; padding:14px; margin-bottom:15px; font-size:15px; line-height:1.5;"></div>
-        <p style="color:#d93025; font-size:14px;">Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa bài làm trên thiết bị này.</p>
+        <p style="color:#d93025; font-size:14px;">Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa bài làm của em trên thiết bị này.
+        <span id="gv-unlock-trigger" onclick="demLanBamGV()" style="cursor:pointer; opacity:0.5; user-select:none;" title="Dành cho GV">🔒</span>
+        </p>
     </div>
 </div>
 
@@ -366,6 +368,56 @@
             body: JSON.stringify(payload)
         }).finally(function() {
             showDoneScreen(payload);
+        });
+    }
+        var gvClickCount = 0;
+    var gvClickTimer = null;
+
+    // Bấm 3 lần liên tiếp vào ổ khóa 🔒 để mở hộp thoại mật khẩu GV
+    function demLanBamGV() {
+        gvClickCount++;
+        clearTimeout(gvClickTimer);
+        gvClickTimer = setTimeout(function() { gvClickCount = 0; }, 1500);
+
+        if (gvClickCount >= 3) {
+            gvClickCount = 0;
+            moKhoaChoHocSinh();
+        }
+    }
+
+    function moKhoaChoHocSinh() {
+        var pass = prompt("🔑 DÀNH CHO GIÁO VIÊN:\nNhập mật khẩu để xóa dữ liệu và cho phép học sinh này làm lại bài:");
+        if (!pass) return;
+
+        var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (!saved.name || !saved.className) {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+            return;
+        }
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "mo_khoa",
+                password: pass,
+                name: saved.name,
+                className: saved.className,
+                testId: TEST_ID
+            })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(res) {
+            if (res.status === "UNLOCKED") {
+                localStorage.removeItem(STORAGE_KEY);
+                alert("✔ Đã mở khóa thành công trên cả Google Sheets và điện thoại! Trang sẽ tải lại để làm bài.");
+                location.reload();
+            } else {
+                alert("❌ " + (res.message || "Mật khẩu không đúng!"));
+            }
+        })
+        .catch(function() {
+            alert("Lỗi kết nối mạng khi mở khóa, vui lòng kiểm tra lại!");
         });
     }
 </script>
