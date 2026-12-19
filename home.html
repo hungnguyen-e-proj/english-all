@@ -28,7 +28,7 @@
 </head>
 <body>
 <div class="card">
-        
+    <!-- MÀN HÌNH ĐĂNG NHẬP -->
     <div id="login-screen">
         <h1>ENGLISH 8 – UNIT 6 QUIZ</h1>
         <p style="color:#555; font-size:15px;">• Thời gian làm bài: <strong>10 phút</strong> (Part 1 & Part 2 – Thang điểm 10).<br>• Lưu ý: Mỗi học sinh chỉ được làm bài <strong>01 lần duy nhất</strong> trên mọi thiết bị.</p>
@@ -44,8 +44,12 @@
         </select>
 
         <button class="btn" id="start-btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
+        <div style="text-align: right; margin-top: 12px;">
+            <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px; user-select:none;" title="GV mở khóa">🔒</span>
+        </div>
     </div>
 
+    <!-- MÀN HÌNH LÀM BÀI -->
     <div id="test-screen" class="hidden">
         <div class="top-bar">
             <span id="st-info" style="font-weight:bold; color:#333;"></span>
@@ -55,24 +59,28 @@
         <button class="btn" id="submit-btn" onclick="submitTest(false)">NỘP BÀI & GỬI ĐIỂM ✔</button>
     </div>
 
+    <!-- MÀN HÌNH KẾT QUẢ -->
     <div id="done-screen" class="result-box hidden">
         <h1 style="color:#137333;">✔ ĐÃ NỘP BÀI THÀNH CÔNG!</h1>
         <p id="done-msg"></p>
         <div class="score" id="score-display"></div>
         <div class="sub-score" id="sub-score-display"></div>
         <div id="written-review" style="text-align:left; background:#fff; border:1.5px solid #e0e0e0; border-radius:8px; padding:14px; margin-bottom:15px; font-size:15px; line-height:1.5;"></div>
-        <p style="color:#d93025; font-size:14px;">Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa lượt làm bài của em.</p>
+        <p style="color:#d93025; font-size:14px;">
+            Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa lượt làm bài của em.
+            <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px; user-select:none;" title="GV mở khóa">🔒</span>
+        </p>
     </div>
 </div>
 
 <script>
-    var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMERcIXILsfIlm01kMj0z8BVapHGh7CdkKNyjVS3FXAYltqohqOo1THdzh5_C7sjgr/exec";
+    var GOOGLE_SCRIPT_URL = "https://google.com";
 
-    // TỰ ĐỘNG TẠO MÃ BÀI & STORAGE_KEY THEO ĐƯỜNG DẪN FILE TRÊN GITHUB (Dùng chung cho mọi khối lớp)
+    // Tự động lấy tên file trên GitHub làm mã nhận diện riêng (VD: "..._8home_u6")
     var AUTO_PATH_ID = window.location.pathname
         .replace(/^\/|\/$/g, "")
         .replace(/\.html$/i, "")
-        .replace(/[^a-zA-Z0-9]/g, "_") || "Quiz_Default";
+        .replace(/[^a-zA-Z0-9]/g, "_") || "8home_u6";
 
     var TEST_ID = AUTO_PATH_ID;
     var STORAGE_KEY = "Quiz_" + AUTO_PATH_ID;
@@ -145,12 +153,12 @@
                 STUDENT_DATA = data;
                 classSelect.innerHTML = '<option value="">-- Nhấn để chọn Lớp --</option>';
                 for (var cls in STUDENT_DATA) {
-                    // Chỉ thêm vào danh sách nếu tên lớp bắt đầu là 8 (vd: 8A...)
+                    // Chỉ hiển thị các lớp khối 8 (VD: 8A7, 8A8, 8A9...)
                     if (String(cls).trim().startsWith("8")) {
-                    var opt = document.createElement("option");
-                    opt.value = cls;
-                    opt.text = "Lớp " + cls;
-                    classSelect.appendChild(opt);
+                        var opt = document.createElement("option");
+                        opt.value = cls;
+                        opt.text = "Lớp " + cls;
+                        classSelect.appendChild(opt);
                     }
                 }
                 classSelect.disabled = false;
@@ -164,7 +172,6 @@
         var selectedClass = document.getElementById("st-class").value;
         var nameSelect = document.getElementById("st-name");
         nameSelect.innerHTML = "";
-
         if (!selectedClass || !STUDENT_DATA[selectedClass]) {
             nameSelect.disabled = true;
             nameSelect.innerHTML = '<option value="">-- Vui lòng chọn Lớp trước --</option>';
@@ -190,7 +197,6 @@
         }
     };
 
-    // KIỂM TRA TRÊN GOOGLE SHEETS TRƯỚC KHI CHO LÀM BÀI (CHẶN MƯỢN ĐIỆN THOẠI KHÁC)
     function startTest() {
         var name = document.getElementById("st-name").value.trim();
         var cls = document.getElementById("st-class").value.trim();
@@ -219,48 +225,46 @@
                 startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
                 return;
             }
-            if (result.status === "ALLOWED") {
-                renderQuiz(name, cls);
-            } else {
-                alert("Lỗi phản hồi từ hệ thống, vui lòng thử lại!");
+            if (result.status !== "ALLOWED") {
+                alert("Lỗi phản hồi từ hệ thống: " + (result.message || "Vui lòng thử lại!"));
                 startBtn.disabled = false;
                 startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
+                return;
             }
+
+            // MỞ ĐỀ VÀ HIỂN THỊ CÂU HỎI LỚP 8
+            document.getElementById("login-screen").classList.add("hidden");
+            document.getElementById("test-screen").classList.remove("hidden");
+            document.getElementById("st-info").innerText = name + " (" + cls + ")";
+
+            var body = document.getElementById("quiz-body");
+            var html = "";
+            for (var i = 0; i < mcqs.length; i++) {
+                var item = mcqs[i];
+                if (item.part) html += '<div class="sec-title">' + item.part + '</div>';
+                html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
+                for (var j = 0; j < item.opts.length; j++) {
+                    html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
+                }
+                html += '</div>';
+            }
+            html += '<div class="sec-title">II. Rewrite the following sentences (1.0 pt/each)</div>';
+            html += '<div class="q-box"><div class="q-text">9. Study hard or you won\'t pass the final exam.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ If</span><input type="text" id="ans-9" style="margin:0;" placeholder="you don\'t study hard, ..."></div></div>';
+            html += '<div class="q-box"><div class="q-text">10. She will hang out with her friends unless it rains.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ She</span><input type="text" id="ans-10" style="margin:0;" placeholder="will hang out with ..."></div></div>';
+            body.innerHTML = html;
+
+            timerId = setInterval(function() {
+                timeLeft--;
+                var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+                document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+                if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
+            }, 1000);
         })
         .catch(function() {
             alert("Lỗi kết nối mạng! Vui lòng kiểm tra đường truyền và bấm Bắt đầu lại.");
             startBtn.disabled = false;
             startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
         });
-    }
-
-    function renderQuiz(name, cls) {
-        document.getElementById("login-screen").classList.add("hidden");
-        document.getElementById("test-screen").classList.remove("hidden");
-        document.getElementById("st-info").innerText = name + " (" + cls + ")";
-
-        var body = document.getElementById("quiz-body");
-        var html = "";
-        for (var i = 0; i < mcqs.length; i++) {
-            var item = mcqs[i];
-            if (item.part) html += '<div class="sec-title">' + item.part + '</div>';
-            html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
-            for (var j = 0; j < item.opts.length; j++) {
-                html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
-            }
-            html += '</div>';
-        }
-        html += '<div class="sec-title">II. Rewrite the following sentences (1.0 pt/each)</div>';
-        html += '<div class="q-box"><div class="q-text">9. Study hard or you won\'t pass the final exam.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ If</span><input type="text" id="ans-9" style="margin:0;" placeholder="you don\'t study hard, ..."></div></div>';
-        html += '<div class="q-box"><div class="q-text">10. She will hang out with her friends unless it rains.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ She</span><input type="text" id="ans-10" style="margin:0;" placeholder="will hang out with ..."></div></div>';
-        body.innerHTML = html;
-
-        timerId = setInterval(function() {
-            timeLeft--;
-            var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-            document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
-            if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
-        }, 1000);
     }
 
     function pick(qId, optIdx) {
@@ -358,7 +362,6 @@
             p10: wRes.p10.toFixed(1),
             q9: (q9Text || "(Trống)") + " [" + wRes.p9 + "đ]",
             q10: (q10Text || "(Trống)") + " [" + wRes.p10 + "đ]",
-
             details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", "),
             choices: userChoices
         };
@@ -373,13 +376,66 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
                 showDoneScreen(payload);
             } else {
-                throw new Error("Máy chủ chưa xác nhận lưu điểm");
+                throw new Error("Lưu điểm thất bại");
             }
         })
         .catch(function() {
             alert("Lỗi kết nối mạng khi gửi điểm! Em đừng thoát trang, hãy kiểm tra lại mạng và bấm nút NỘP BÀI lại nhé.");
             btn.disabled = false;
             btn.innerText = "NỘP BÀI & GỬI ĐIỂM ✔";
+        });
+    }
+
+    // NÚT BÍ MẬT MỞ KHÓA DÀNH CHO GIÁO VIÊN (NHẤN NHANH 3 LẦN VÀO 🔒)
+    var gvClickCount = 0;
+    var gvClickTimer = null;
+
+    function demLanBamGV() {
+        gvClickCount++;
+        clearTimeout(gvClickTimer);
+        gvClickTimer = setTimeout(function() { gvClickCount = 0; }, 1500);
+
+        if (gvClickCount >= 3) {
+            gvClickCount = 0;
+            moKhoaChoHocSinh();
+        }
+    }
+
+    function moKhoaChoHocSinh() {
+        var pass = prompt("🔑 DÀNH CHO GIÁO VIÊN:\nNhập mật khẩu để xóa dữ liệu và mở khóa làm lại:");
+        if (!pass) return;
+
+        var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        var targetName = saved.name || document.getElementById("st-name").value.trim();
+        var targetClass = saved.className || document.getElementById("st-class").value.trim();
+
+        if (!targetName || !targetClass) {
+            alert("⚠️ Vui lòng chọn Lớp và Họ tên cần mở khóa trên màn hình trước rồi bấm ổ khóa 🔒!");
+            return;
+        }
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "mo_khoa",
+                password: pass,
+                name: targetName,
+                className: targetClass,
+                testId: TEST_ID
+            })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(res) {
+            if (res.status === "UNLOCKED") {
+                localStorage.removeItem(STORAGE_KEY);
+                alert("✔ Đã mở khóa thành công cho: " + targetName + " (" + targetClass + ")!");
+                location.reload();
+            } else {
+                alert("❌ " + (res.message || "Sai mật khẩu Giáo viên hoặc không tìm thấy dữ liệu!"));
+            }
+        })
+        .catch(function() {
+            alert("Lỗi kết nối mạng khi mở khóa, vui lòng kiểm tra lại!");
         });
     }
 </script>
