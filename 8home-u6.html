@@ -25,6 +25,7 @@
         .result-box { text-align: center; padding: 15px 5px; }
         .score { font-size: 38px; font-weight: bold; color: #137333; margin: 12px 0; }
         .sub-score { font-size: 15px; color: #444; background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 15px; line-height: 1.6; text-align: left; }
+        .gv-lock { display: inline-block; padding: 8px 10px; cursor: default; opacity: 0.2; font-size: 16px; user-select: none; -webkit-user-select: none; }
     </style>
 </head>
 <body>
@@ -44,8 +45,8 @@
         </select>
 
         <button class="btn" id="start-btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
-        <div style="text-align: right; margin-top: 12px;">
-            <span onclick="demLanBamGV()" style="cursor:default; opacity:0.2; font-size:16px; user-select:none;">🔒</span>
+        <div style="text-align: right; margin-top: 8px;">
+            <span class="gv-lock" onclick="demLanBamGV()">🔒</span>
         </div>
     </div>
 
@@ -66,7 +67,7 @@
         <div id="written-review" style="text-align:left; background:#fff; border:1.5px solid #e0e0e0; border-radius:8px; padding:14px; margin-bottom:15px; font-size:15px; line-height:1.5;"></div>
         <p style="color:#d93025; font-size:14px;">
             Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa lượt làm bài của em.
-            <span onclick="demLanBamGV()" style="cursor:default; opacity:0.2; font-size:16px; user-select:none;">🔒</span>
+            <span class="gv-lock" onclick="demLanBamGV()">🔒</span>
         </p>
     </div>
 </div>
@@ -178,16 +179,27 @@
                     classSelect.innerHTML = "<option value=''>❌ Lỗi: " + data.error + "</option>";
                     return;
                 }
-                STUDENT_DATA = data;
+
+                STUDENT_DATA = data.students ? data.students : data;
                 classSelect.innerHTML = "<option value=''>-- Nhấn để chọn Lớp --</option>";
+                var count = 0;
+
                 for (var cls in STUDENT_DATA) {
-                    if (String(cls).trim().indexOf("8") === 0) {
+                    var cleanCls = String(cls).replace(/^lớp\s*/i, "").trim();
+                    if (cleanCls.indexOf("8") === 0) {
                         var opt = document.createElement("option");
                         opt.value = cls;
-                        opt.text = "Lớp " + cls;
+                        opt.text = "Lớp " + cleanCls;
                         classSelect.appendChild(opt);
+                        count++;
                     }
                 }
+
+                if (count === 0) {
+                    classSelect.innerHTML = "<option value=''>⚠️ Không tìm thấy lớp 8 nào trong hệ thống</option>";
+                    return;
+                }
+
                 classSelect.disabled = false;
             })
             .catch(function() {
@@ -220,7 +232,11 @@
         loadStudentsFromSheet();
         var saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-            showDoneScreen(JSON.parse(saved));
+            try {
+                showDoneScreen(JSON.parse(saved));
+            } catch (e) {
+                localStorage.removeItem(STORAGE_KEY);
+            }
         }
     };
 
@@ -279,19 +295,19 @@
 
             html += "<div class='sec-title'>II. Rewrite the following sentences without changing their original meanings (1.0 pt/each)</div>";
 
-            html += "<div class='q-box'>" +
-                    "<div class='q-text'>9. Study hard or you won't pass the final exam.</div>" +
-                    "<div style='display:flex; align-items:center; gap:8px; margin-top:6px;'>" +
-                    "<span style='font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;'>→ If</span>" +
-                    "<input type='text' id='ans-9' name='q9_" + Date.now() + "' readonly onfocus='this.removeAttribute("\readonly\");' autocomplete='off' autocorrect='off' autocapitalize='off' spellcheck='false' style='margin:0;' placeholder='Nhập phần còn lại của câu...'>" +
-                    "</div></div>";
+            html += '<div class="q-box">' +
+                    '<div class="q-text">9. Study hard or you won\'t pass the final exam.</div>' +
+                    '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
+                    '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ If</span>' +
+                    '<input type="text" id="ans-9" name="q9_' + Date.now() + '" readonly onfocus="this.removeAttribute(\'readonly\');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
+                    '</div></div>';
 
-            html += "<div class='q-box'>" +
-                    "<div class='q-text'>10. She will hang out with her friends unless it rains.</div>" +
-                    "<div style='display:flex; align-items:center; gap:8px; margin-top:6px;'>" +
-                    "<span style='font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;'>→ She</span>" +
-                    "<input type='text' id='ans-10' name='q10_" + Date.now() + "' readonly onfocus='this.removeAttribute("\readonly\");' autocomplete='off' autocorrect='off' autocapitalize='off' spellcheck='false' style='margin:0;' placeholder='Nhập phần còn lại của câu...'>" +
-                    "</div></div>";
+            html += '<div class="q-box">' +
+                    '<div class="q-text">10. She will hang out with her friends unless it rains.</div>' +
+                    '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
+                    '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ She</span>' +
+                    '<input type="text" id="ans-10" name="q10_' + Date.now() + '" readonly onfocus="this.removeAttribute(\'readonly\');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
+                    '</div></div>';
 
             body.innerHTML = html;
 
@@ -365,7 +381,7 @@
             : "<span style='color:#d93025; font-weight:bold;'>✘ Chưa chính xác (0đ)</span>";
 
         reviewHtml += "<div style='margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;'>" +
-                      "<div><strong>Câu 9:</strong> Study hard or you won\'t pass the final exam.</div>" +
+                      "<div><strong>Câu 9:</strong> Study hard or you won't pass the final exam.</div>" +
                       "<div>Bài làm của em: <em>If " + raw9 + "</em> — " + status9 + "</div>" +
                       "</div>";
 
@@ -440,7 +456,7 @@
     function demLanBamGV() {
         gvClickCount++;
         clearTimeout(gvClickTimer);
-        gvClickTimer = setTimeout(function() { gvClickCount = 0; }, 1500);
+        gvClickTimer = setTimeout(function() { gvClickCount = 0; }, 2500);
 
         if (gvClickCount >= 3) {
             gvClickCount = 0;
@@ -449,11 +465,14 @@
     }
 
     function moKhoaChoHocSinh() {
-        var pass = prompt("🔑 FOR TEACHER:
-Enter passcode to clear data and unlock:");
+        var pass = prompt("🔑 FOR TEACHER:\nEnter passcode to clear data and unlock:");
         if (!pass) return;
 
-        var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        var saved = {};
+        try {
+            saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch (e) {}
+
         var targetName = saved.name || document.getElementById("st-name").value.trim();
         var targetClass = saved.className || document.getElementById("st-class").value.trim();
 
@@ -474,7 +493,7 @@ Enter passcode to clear data and unlock:");
         })
         .then(function(res) { return res.json(); })
         .then(function(res) {
-            if (res.status === "UNLOCKED") {
+            if (res.status === "UNLOCKED" || res.status === "NOT_FOUND") {
                 localStorage.removeItem(STORAGE_KEY);
                 alert("✔ Đã mở khóa thành công cho: " + targetName + " (" + targetClass + ")!");
                 location.reload();
