@@ -137,30 +137,45 @@
     var STUDENT_DATA = {};
 
     function loadStudentsFromSheet() {
-        var classSelect = document.getElementById("st-class");
-        fetch(GOOGLE_SCRIPT_URL)
-            .then(function(res) { return res.json(); })
-            .then(function(data) {
-                if (data.error) {
-                    classSelect.innerHTML = '<option value="">❌ Lỗi: ' + data.error + '</option>';
-                    return;
+    var classSelect = document.getElementById("st-class");
+    fetch(GOOGLE_SCRIPT_URL)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.error) {
+                classSelect.innerHTML = '<option value="">❌ Lỗi: ' + data.error + '</option>';
+                return;
+            }
+
+            // Hỗ trợ cả cấu trúc cũ (data trực tiếp) và cấu trúc mới (data.students)
+            STUDENT_DATA = data.students ? data.students : data;
+
+            classSelect.innerHTML = '<option value="">-- Nhấn để chọn Lớp --</option>';
+            var count = 0;
+
+            for (var cls in STUDENT_DATA) {
+                var cleanCls = String(cls).replace(/^lớp\s*/i, "").trim();
+                if (cleanCls.startsWith("6")) {
+                    var opt = document.createElement("option");
+                    opt.value = cls;
+                    opt.text = "Lớp " + cleanCls;
+                    classSelect.appendChild(opt);
+                    count++;
                 }
-                STUDENT_DATA = data;
-                classSelect.innerHTML = '<option value="">-- Nhấn để chọn Lớp --</option>';
-                for (var cls in STUDENT_DATA) {
-                    if (String(cls).trim().startsWith("6")) {
-                        var opt = document.createElement("option");
-                        opt.value = cls;
-                        opt.text = "Lớp " + cls;
-                        classSelect.appendChild(opt);
-                    }
-                }
-                classSelect.disabled = false;
-            })
-            .catch(function() {
-                classSelect.innerHTML = '<option value="">❌ Không tải được danh sách (Kiểm tra mạng)</option>';
-            });
-    }
+            }
+
+            if (count === 0) {
+                classSelect.innerHTML = '<option value="">⚠️ Không tìm thấy lớp 6 nào trong hệ thống</option>';
+                return;
+            }
+
+            classSelect.disabled = false;
+        })
+        .catch(function(err) {
+            console.error(err);
+            classSelect.innerHTML = '<option value="">❌ Lỗi kết nối hoặc sai quyền truy cập GAS</option>';
+        });
+}
+
 
     function updateStudentList() {
         var selectedClass = document.getElementById("st-class").value;
