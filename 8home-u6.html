@@ -322,56 +322,77 @@ function startTest() {
         document.getElementById("opt_" + qId + "_" + optIdx).classList.add("selected");
     }
 
-    function showDoneScreen(data) {
-        document.getElementById("login-screen").classList.add("hidden");
-        document.getElementById("test-screen").classList.add("hidden");
-        document.getElementById("done-screen").classList.remove("hidden");
-        document.getElementById("done-msg").innerHTML = "Học sinh: <strong>" + data.name + "</strong> – Lớp: <strong>" + data.className + "</strong>";
-        document.getElementById("score-display").innerText = data.totalScore + " / 10.0 điểm";
-        document.getElementById("sub-score-display").innerHTML =
-            "• <strong>Trắc nghiệm (Câu 1–8):</strong> " + data.mcqScore + " / 8.0đ<br>" +
-            "• <strong>Tự luận (Câu 9–10):</strong> " + data.writtenScore + " / 2.0đ (Câu 9: " + data.p9 + "đ | Câu 10: " + data.p10 + "đ)";
+    function showDoneScreen(payload) {
+    document.getElementById("login-screen").classList.add("hidden");
+    document.getElementById("test-screen").classList.add("hidden");
+    document.getElementById("done-screen").classList.remove("hidden");
 
-        var reviewHtml = '<div style="font-weight:bold; color:#1a73e8; margin-bottom:10px; border-bottom:2px solid #e8f0fe; padding-bottom:6px;">I. CHI TIẾT PHẦN TRẮC NGHIỆM (CÂU 1–8):</div>';
+    document.getElementById("res-name").innerText = payload.name + " (" + payload.className + ")";
+    document.getElementById("res-score").innerText = payload.totalScore + " / 10";
 
-        var savedChoices = data.choices || {};
-        for (var i = 0; i < mcqs.length; i++) {
-            var q = mcqs[i];
-            var pickedIdx = savedChoices[q.id];
-            var isRight = (pickedIdx === q.ans);
-            var pickedText = (pickedIdx !== undefined && q.opts[pickedIdx]) ? q.opts[pickedIdx] : "<em>(Trống)</em>";
+    var reviewBox = document.getElementById("review-box");
+    if (!reviewBox) return;
 
-            reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
-            reviewHtml += '<div style="font-weight:600; color:#222;">' + q.q + '</div>';
-            if (isRight) {
-                reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#137333; font-weight:bold;">' + pickedText + ' ✔ (+1.0đ)</span></div>';
-            } else {
-                reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#d93025; font-weight:bold;">' + pickedText + ' ✘ (0đ)</span></div>';
-            }
-            reviewHtml += '</div>';
+    var qList = (DANH_SACH_CAU_HOI && DANH_SACH_CAU_HOI.length > 0)
+                ? DANH_SACH_CAU_HOI
+                : (payload.questions || []);
+
+    if (qList.length === 0) {
+        reviewBox.innerHTML = "<div style=\"padding:10px; color:#555;\">" + (payload.details || "") + "</div>";
+        return;
+    }
+
+    var choices = payload.choices || {};
+    var html = "<div style=\"font-weight:bold; margin-bottom:10px; color:#1a73e8;\">Chi tiết bài làm của em:</div>";
+
+    for (var i = 0; i < qList.length; i++) {
+        var item = qList[i];
+        var stt = i + 1;
+
+        if (item.part) {
+            html += "<div style=\"font-weight:bold; color:#0d47a1; margin-top:12px; margin-bottom:6px;\">" + item.part + "</div>";
         }
 
-        reviewHtml += '<div style="font-weight:bold; color:#1a73e8; margin:14px 0 10px 0; border-bottom:2px solid #e8f0fe; padding-bottom:6px;">II. CHI TIẾT PHẦN TỰ LUẬN (CÂU 9–10):</div>';
+        if (item.type === "TN") {
+            var chosenIdx = choices[item.id];
+            var isCorrect = (chosenIdx === item.ans);
+            var chosenText = (chosenIdx !== undefined && item.opts[chosenIdx]) ? item.opts[chosenIdx] : "(Chưa chọn)";
+            var bg = isCorrect ? "#e6f4ea" : "#fce8e6";
+            var border = isCorrect ? "#34a853" : "#ea4335";
+            var icon = isCorrect ? "✅ Đúng" : "❌ Sai";
 
-        var isQ9Right = parseFloat(data.p9) > 0;
-        var isQ10Right = parseFloat(data.p10) > 0;
-        var raw9 = (data.q9 || "(Trống)").split("[")[0].trim();
-        var raw10 = (data.q10 || "(Trống)").split("[")[0].trim();
-        if (raw9.toLowerCase().indexOf("if ") === 0) raw9 = raw9.substring(3).trim();
-        if (raw10.toLowerCase().indexOf("she ") === 0) raw10 = raw10.substring(4).trim();
-        
-        reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
-        reviewHtml += '<div><strong>Câu 9:</strong> Study hard or you won't pass the final exam.</div>';
-        reviewHtml += '<div>Bài làm của em: <em>If ' + raw9 + '</em> — ' + (isQ9Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
-        reviewHtml += '</div>';
+            html += "<div style=\"background:" + bg + "; border-left:4px solid " + border + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
+                    "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
+                    "<div>Em chọn: <b>" + chosenText + "</b> — <span>" + icon + "</span></div>" +
+                    "</div>";
+        } else if (item.type === "TL") {
+            var inputEl = document.getElementById("ans-" + item.id);
+            var userText = inputEl ? inputEl.value.trim() : "";
 
-        reviewHtml += '<div>';
-        reviewHtml += '<div><strong>Câu 10:</strong> She will hang out with her friends unless it rains.</div>';
-        reviewHtml += '<div>Bài làm của em: <em>She ' + raw10 + '</em> — ' + (isQ10Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
-        reviewHtml += '</div>';
+            // Nếu F5 tải lại từ localStorage thì lấy lại text đã lưu
+            if (!userText) {
+                if (i === qList.length - 2 && payload.q9) userText = payload.q9.replace(/\s*\[\d+(\.\d+)?đ\]$/, "");
+                if (i === qList.length - 1 && payload.q10) userText = payload.q10.replace(/\s*\[\d+(\.\d+)?đ\]$/, "");
+            }
 
-        document.getElementById("written-review").innerHTML = reviewHtml;
+            var cleanUser = normalize(userText);
+            var validList = (item.validAnswers || []).map(normalize);
+            var isCorrectTL = (cleanUser !== "" && validList.indexOf(cleanUser) !== -1);
+
+            var bgTL = isCorrectTL ? "#e6f4ea" : "#fce8e6";
+            var borderTL = isCorrectTL ? "#34a853" : "#ea4335";
+            var iconTL = isCorrectTL ? "✅ Đúng (+" + item.point + "đ)" : "❌ Chưa chính xác (0đ)";
+
+            html += "<div style=\"background:" + bgTL + "; border-left:4px solid " + borderTL + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
+                    "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
+                    "<div>Em viết: <b>" + (item.prefix ? item.prefix + " " : "") + (userText || "(Trống)") + "</b> — <span>" + iconTL + "</span></div>" +
+                    "</div>";
+        }
     }
+
+    reviewBox.innerHTML = html;
+}
+
 
     function submitTest(isAuto) {
     clearInterval(timerId);
