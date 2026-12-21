@@ -294,7 +294,6 @@
             var pickedIdx = savedChoices[q.id];
             var isRight = (pickedIdx === q.ans);
             var pickedText = (pickedIdx !== undefined && q.opts[pickedIdx]) ? q.opts[pickedIdx] : "<em>(Bỏ trống)</em>";
-            var correctText = q.opts[q.ans];
 
             reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
             reviewHtml += '<div style="font-weight:600; color:#222;">' + q.q + '</div>';
@@ -302,7 +301,6 @@
                 reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#137333; font-weight:bold;">' + pickedText + ' ✔ (+1.0đ)</span></div>';
             } else {
                 reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#d93025; font-weight:bold;">' + pickedText + ' ✘ (0đ)</span></div>';
-                reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:5px 8px; border-radius:5px; margin-top:4px; font-size:14px;">💡 <strong>Đáp án đúng:</strong> ' + correctText + '</div>';
             }
             reviewHtml += '</div>';
         }
@@ -317,13 +315,11 @@
         reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
         reviewHtml += '<div><strong>Câu 9:</strong> Study hard or you won\'t pass the final exam.</div>';
         reviewHtml += '<div>Bài làm của em: <em>If ' + raw9 + '</em> — ' + (isQ9Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
-        reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án chuẩn:</strong> If <b>you don\'t study hard, you won\'t pass the final exam.</b> <em>(hoặc: If you study hard, you will pass the final exam.)</em></div>';
         reviewHtml += '</div>';
 
         reviewHtml += '<div>';
         reviewHtml += '<div><strong>Câu 10:</strong> She will hang out with her friends unless it rains.</div>';
         reviewHtml += '<div>Bài làm của em: <em>She ' + raw10 + '</em> — ' + (isQ10Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
-        reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án chuẩn:</strong> She <b>will hang out with her friends if it doesn\'t rain.</b></div>';
         reviewHtml += '</div>';
 
         document.getElementById("written-review").innerHTML = reviewHtml;
