@@ -24,6 +24,7 @@
         .result-box { text-align: center; padding: 15px 5px; }
         .score { font-size: 38px; font-weight: bold; color: #137333; margin: 12px 0; }
         .sub-score { font-size: 15px; color: #444; background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 15px; line-height: 1.6; text-align: left; }
+        .gv-lock { display: inline-block; padding: 8px 10px; cursor: default; opacity: 0.2; font-size: 16px; user-select: none; -webkit-user-select: none; }
     </style>
 </head>
 <body>
@@ -44,9 +45,8 @@
         </select>
 
         <button class="btn" id="start-btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
-        <div style="text-align: right; margin-top: 12px;">
-            <span onclick="demLanBamGV()" style="cursor:default; opacity:0.2; font-size:16px; user-select:none;">🔒</span>
-
+        <div style="text-align: right; margin-top: 8px;">
+            <span class="gv-lock" onclick="demLanBamGV()">🔒</span>
         </div>
     </div>
 
@@ -69,13 +69,13 @@
         <div id="written-review" style="text-align:left; background:#fff; border:1.5px solid #e0e0e0; border-radius:8px; padding:14px; margin-bottom:15px; font-size:15px; line-height:1.5;"></div>
         <p style="color:#d93025; font-size:14px;">
             Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa lượt làm bài của em.
-            <span onclick="demLanBamGV()" style="cursor:default; opacity:0.2; font-size:16px; user-select:none;">🔒</span>
+            <span class="gv-lock" onclick="demLanBamGV()">🔒</span>
         </p>
     </div>
 </div>
 
 <script>
-    var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMERcIXILsfIlm01kMj0z8BVapHGh7CdkKNyjVS3FXAYltqohqOo1THdzh5_C7sjgr/exec";
+    var GOOGLE_SCRIPT_URL = "https://google.com";
 
     // Tự động lấy tên file trên GitHub làm mã nhận diện riêng
     var AUTO_PATH_ID = window.location.pathname
@@ -137,51 +137,46 @@
     var STUDENT_DATA = {};
 
     function loadStudentsFromSheet() {
-    var classSelect = document.getElementById("st-class");
-    fetch(GOOGLE_SCRIPT_URL)
-        .then(function(res) { return res.json(); })
-        .then(function(data) {
-            if (data.error) {
-                classSelect.innerHTML = '<option value="">❌ Lỗi: ' + data.error + '</option>';
-                return;
-            }
-
-            // Hỗ trợ cả cấu trúc cũ (data trực tiếp) và cấu trúc mới (data.students)
-            STUDENT_DATA = data.students ? data.students : data;
-
-            classSelect.innerHTML = '<option value="">-- Nhấn để chọn Lớp --</option>';
-            var count = 0;
-
-            for (var cls in STUDENT_DATA) {
-                var cleanCls = String(cls).replace(/^lớp\s*/i, "").trim();
-                if (cleanCls.startsWith("6")) {
-                    var opt = document.createElement("option");
-                    opt.value = cls;
-                    opt.text = "Lớp " + cleanCls;
-                    classSelect.appendChild(opt);
-                    count++;
+        var classSelect = document.getElementById("st-class");
+        fetch(GOOGLE_SCRIPT_URL)
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.error) {
+                    classSelect.innerHTML = '<option value="">❌ Lỗi: ' + data.error + '</option>';
+                    return;
                 }
-            }
 
-            if (count === 0) {
-                classSelect.innerHTML = '<option value="">⚠️ Không tìm thấy lớp 6 nào trong hệ thống</option>';
-                return;
-            }
+                STUDENT_DATA = data.students ? data.students : data;
+                classSelect.innerHTML = '<option value="">-- Nhấn để chọn Lớp --</option>';
+                var count = 0;
 
-            classSelect.disabled = false;
-        })
-        .catch(function(err) {
-            console.error(err);
-            classSelect.innerHTML = '<option value="">❌ Lỗi kết nối hoặc sai quyền truy cập GAS</option>';
-        });
-}
+                for (var cls in STUDENT_DATA) {
+                    var cleanCls = String(cls).replace(/^lớp\s*/i, "").trim();
+                    if (cleanCls.startsWith("6")) {
+                        var opt = document.createElement("option");
+                        opt.value = cls;
+                        opt.text = "Lớp " + cleanCls;
+                        classSelect.appendChild(opt);
+                        count++;
+                    }
+                }
 
+                if (count === 0) {
+                    classSelect.innerHTML = '<option value="">⚠️ Không tìm thấy lớp 6 nào trong hệ thống</option>';
+                    return;
+                }
+
+                classSelect.disabled = false;
+            })
+            .catch(function() {
+                classSelect.innerHTML = '<option value="">❌ Không tải được danh sách (Kiểm tra mạng)</option>';
+            });
+    }
 
     function updateStudentList() {
         var selectedClass = document.getElementById("st-class").value;
         var nameSelect = document.getElementById("st-name");
         nameSelect.innerHTML = "";
-
         if (!selectedClass || !STUDENT_DATA[selectedClass]) {
             nameSelect.disabled = true;
             nameSelect.innerHTML = '<option value="">-- Vui lòng chọn Lớp trước --</option>';
@@ -203,93 +198,97 @@
         loadStudentsFromSheet();
         var saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-            showDoneScreen(JSON.parse(saved));
+            try {
+                showDoneScreen(JSON.parse(saved));
+            } catch (e) {
+                localStorage.removeItem(STORAGE_KEY);
+            }
         }
     };
 
     function startTest() {
-    var name = document.getElementById("st-name").value.trim();
-    var cls = document.getElementById("st-class").value.trim();
-    if (!name || !cls) {
-        alert("Vui lòng chọn đầy đủ Lớp và Họ tên!");
-        return;
-    }
-
-    var startBtn = document.getElementById("start-btn");
-    startBtn.disabled = true;
-    startBtn.innerText = "⏳ Đang kiểm tra quyền làm bài...";
-
-    fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-            action: "bat_dau",
-            name: name,
-            className: cls,
-            testId: TEST_ID
-        })
-    })
-    .then(function(res) { return res.json(); })
-    .then(function(result) {
-        if (result.status === "BLOCKED") {
-            alert(result.message);
-            startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
+        var name = document.getElementById("st-name").value.trim();
+        var cls = document.getElementById("st-class").value.trim();
+        if (!name || !cls) {
+            alert("Vui lòng chọn đầy đủ Lớp và Họ tên!");
             return;
         }
-        if (result.status !== "ALLOWED") {
-            alert("Lỗi phản hồi từ hệ thống: " + (result.message || "Vui lòng thử lại!"));
+
+        var startBtn = document.getElementById("start-btn");
+        startBtn.disabled = true;
+        startBtn.innerText = "⏳ Đang kiểm tra quyền làm bài...";
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "bat_dau",
+                name: name,
+                className: cls,
+                testId: TEST_ID
+            })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(result) {
+            if (result.status === "BLOCKED") {
+                alert(result.message);
+                startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
+                return;
+            }
+            if (result.status !== "ALLOWED") {
+                alert("Lỗi phản hồi từ hệ thống: " + (result.message || "Vui lòng thử lại!"));
+                startBtn.disabled = false;
+                startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
+                return;
+            }
+
+            // MỞ ĐỀ VÀ HIỂN THỊ CÂU HỎI
+            document.getElementById("login-screen").classList.add("hidden");
+            document.getElementById("test-screen").classList.remove("hidden");
+            document.getElementById("st-info").innerText = name + " (" + cls + ")";
+
+            var body = document.getElementById("quiz-body");
+            var html = "";
+            for (var i = 0; i < mcqs.length; i++) {
+                var item = mcqs[i];
+                if (item.part) html += '<div class="sec-title">' + item.part + '</div>';
+                html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
+                for (var j = 0; j < item.opts.length; j++) {
+                    html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
+                }
+                html += '</div>';
+            }
+
+            html += '<div class="sec-title">II. Rewrite the following sentences without changing their original meanings (1.0 pt/each)</div>';
+
+            // Câu 9: Chặn tuyệt đối autofill & gợi ý
+            html += '<div class="q-box"><div class="q-text">9. It is a good idea for students to arrive at school on time.</div>' +
+                    '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
+                    '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Students should</span>' +
+                    '<input type="text" id="ans-9" name="q9_' + Date.now() + '" readonly onfocus="this.removeAttribute(\'readonly\');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
+                    '</div></div>';
+
+            // Câu 10: Chặn tuyệt đối autofill & gợi ý
+            html += '<div class="q-box"><div class="q-text">10. It is not good for children to eat too much sweet food at Tet.</div>' +
+                    '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
+                    '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Children shouldn\'t</span>' +
+                    '<input type="text" id="ans-10" name="q10_' + Date.now() + '" readonly onfocus="this.removeAttribute(\'readonly\');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
+                    '</div></div>';
+
+            body.innerHTML = html;
+
+            timerId = setInterval(function() {
+                timeLeft--;
+                var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+                document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+                if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
+            }, 1000);
+        })
+        .catch(function() {
+            alert("Lỗi kết nối mạng! Vui lòng kiểm tra đường truyền và bấm Bắt đầu lại.");
             startBtn.disabled = false;
             startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
-            return;
-        }
-
-        // MỞ ĐỀ VÀ HIỂN THỊ CÂU HỎI
-        document.getElementById("login-screen").classList.add("hidden");
-        document.getElementById("test-screen").classList.remove("hidden");
-        document.getElementById("st-info").innerText = name + " (" + cls + ")";
-
-        var body = document.getElementById("quiz-body");
-        var html = "";
-        for (var i = 0; i < mcqs.length; i++) {
-            var item = mcqs[i];
-            if (item.part) html += '<div class="sec-title">' + item.part + '</div>';
-            html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
-            for (var j = 0; j < item.opts.length; j++) {
-                html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
-            }
-            html += '</div>';
-        }
-
-       html += '<div class="sec-title">II. Rewrite the following sentences without changing their original meanings (1.0 pt/each)</div>';
-
-        // Câu 9: Chặn tuyệt đối autofill & gợi ý
-        html += '<div class="q-box"><div class="q-text">9. It is a good idea for students to arrive at school on time.</div>' +
-                '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
-                '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Students should</span>' +
-                '<input type="text" id="ans-9" name="q9_' + Date.now() + '" readonly onfocus="this.removeAttribute(\'readonly\');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
-                '</div></div>';
-
-        // Câu 10: Chặn tuyệt đối autofill & gợi ý
-        html += '<div class="q-box"><div class="q-text">10. It is not good for children to eat too much sweet food at Tet.</div>' +
-                '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
-                '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Children shouldn\'t</span>' +
-                '<input type="text" id="ans-10" name="q10_' + Date.now() + '" readonly onfocus="this.removeAttribute(\'readonly\');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
-                '</div></div>';
-
-        body.innerHTML = html;
-
-        timerId = setInterval(function() {
-            timeLeft--;
-            var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-            document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
-            if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
-        }, 1000);
-    })
-    .catch(function() {
-        alert("Lỗi kết nối mạng! Vui lòng kiểm tra đường truyền và bấm Bắt đầu lại.");
-        startBtn.disabled = false;
-        startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
-    });
-}
+        });
+    }
 
     function pick(qId, optIdx) {
         userChoices[qId] = optIdx;
@@ -351,6 +350,7 @@
         reviewHtml += '</div>';
 
         document.getElementById("written-review").innerHTML = reviewHtml;
+
     }
 
     function submitTest(isAuto) {
@@ -417,7 +417,7 @@
     function demLanBamGV() {
         gvClickCount++;
         clearTimeout(gvClickTimer);
-        gvClickTimer = setTimeout(function() { gvClickCount = 0; }, 1500);
+        gvClickTimer = setTimeout(function() { gvClickCount = 0; }, 2500);
 
         if (gvClickCount >= 3) {
             gvClickCount = 0;
@@ -429,7 +429,11 @@
         var pass = prompt("🔑 DÀNH CHO GIÁO VIÊN:\nNhập mật khẩu để xóa dữ liệu và mở khóa làm lại:");
         if (!pass) return;
 
-        var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        var saved = {};
+        try {
+            saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch (e) {}
+
         var targetName = saved.name || document.getElementById("st-name").value.trim();
         var targetClass = saved.className || document.getElementById("st-class").value.trim();
 
@@ -450,7 +454,7 @@
         })
         .then(function(res) { return res.json(); })
         .then(function(res) {
-            if (res.status === "UNLOCKED") {
+            if (res.status === "UNLOCKED" || res.status === "NOT_FOUND") {
                 localStorage.removeItem(STORAGE_KEY);
                 alert("✔ Đã mở khóa thành công cho: " + targetName + " (" + targetClass + ")!");
                 location.reload();
