@@ -45,7 +45,7 @@
 
         <button class="btn" id="start-btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
         <div style="text-align: right; margin-top: 12px;">
-            <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px; user-select:none;" title="For Teacher To Unlock">🔒</span>
+            <span onclick="demLanBamGV()" style="cursor:default; opacity:0.2; font-size:16px; user-select:none>🔒</span>
         </div>
     </div>
 
@@ -68,7 +68,7 @@
         <div id="written-review" style="text-align:left; background:#fff; border:1.5px solid #e0e0e0; border-radius:8px; padding:14px; margin-bottom:15px; font-size:15px; line-height:1.5;"></div>
         <p style="color:#d93025; font-size:14px;">
             Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa lượt làm bài của em.
-            <span onclick="demLanBamGV()" style="cursor:pointer; opacity:0.65; font-size:16px; user-select:none;" title="For Teacher To Unlock">🔒</span>
+            <span ondbclick="demLanBamGV()" style="cursor:default; opacity:0.2; font-size:16px; user-select:none>🔒</span>
         </p>
     </div>
 </div>
@@ -198,74 +198,89 @@
     };
 
     function startTest() {
-        var name = document.getElementById("st-name").value.trim();
-        var cls = document.getElementById("st-class").value.trim();
-        if (!name || !cls) {
-            alert("Vui lòng chọn đầy đủ Lớp và Họ tên!");
+    var name = document.getElementById("st-name").value.trim();
+    var cls = document.getElementById("st-class").value.trim();
+    if (!name || !cls) {
+        alert("Vui lòng chọn đầy đủ Lớp và Họ tên!");
+        return;
+    }
+
+    var startBtn = document.getElementById("start-btn");
+    startBtn.disabled = true;
+    startBtn.innerText = "⏳ Đang kiểm tra quyền làm bài...";
+
+    fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+            action: "bat_dau",
+            name: name,
+            className: cls,
+            testId: TEST_ID
+        })
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(result) {
+        if (result.status === "BLOCKED") {
+            alert(result.message);
+            startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
+            return;
+        }
+        if (result.status !== "ALLOWED") {
+            alert("Lỗi phản hồi từ hệ thống: " + (result.message || "Vui lòng thử lại!"));
+            startBtn.disabled = false;
+            startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
             return;
         }
 
-        var startBtn = document.getElementById("start-btn");
-        startBtn.disabled = true;
-        startBtn.innerText = "⏳ Đang kiểm tra quyền làm bài...";
+        // MỞ ĐỀ VÀ HIỂN THỊ CÂU HỎI
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("test-screen").classList.remove("hidden");
+        document.getElementById("st-info").innerText = name + " (" + cls + ")";
 
-        fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            body: JSON.stringify({
-                action: "bat_dau",
-                name: name,
-                className: cls,
-                testId: TEST_ID
-            })
-        })
-        .then(function(res) { return res.json(); })
-        .then(function(result) {
-            if (result.status === "BLOCKED") {
-                alert(result.message);
-                startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
-                return;
+        var body = document.getElementById("quiz-body");
+        var html = "";
+        for (var i = 0; i < mcqs.length; i++) {
+            var item = mcqs[i];
+            if (item.part) html += '<div class="sec-title">' + item.part + '</div>';
+            html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
+            for (var j = 0; j < item.opts.length; j++) {
+                html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
             }
-            if (result.status !== "ALLOWED") {
-                alert("Lỗi phản hồi từ hệ thống: " + (result.message || "Vui lòng thử lại!"));
-                startBtn.disabled = false;
-                startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
-                return;
-            }
+            html += '</div>';
+        }
 
-            // MỞ ĐỀ VÀ HIỂN THỊ CÂU HỎI LỚP 8
-            document.getElementById("login-screen").classList.add("hidden");
-            document.getElementById("test-screen").classList.remove("hidden");
-            document.getElementById("st-info").innerText = name + " (" + cls + ")";
+        // Đã xóa dòng tiêu đề Phần II bị trùng lặp ở đây
+        html += '<div class="sec-title">II. Rewrite the following sentences without changing their original meanings (1.0 pt/each)</div>';
 
-            var body = document.getElementById("quiz-body");
-            var html = "";
-            for (var i = 0; i < mcqs.length; i++) {
-                var item = mcqs[i];
-                if (item.part) html += '<div class="sec-title">' + item.part + '</div>';
-                html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
-                for (var j = 0; j < item.opts.length; j++) {
-                    html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
-                }
-                html += '</div>';
-            }
-            html += '<div class="sec-title">II. Rewrite the following sentences (1.0 pt/each)</div>';
-            html += '<div class="q-box"><div class="q-text">9. Study hard or you won\'t pass the final exam.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ If</span><input type="text" id="ans-9" style="margin:0;" placeholder="you don\'t study hard, ..."></div></div>';
-            html += '<div class="q-box"><div class="q-text">10. She will hang out with her friends unless it rains.</div><div style="display:flex; align-items:center; gap:8px; margin-top:6px;"><span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ She</span><input type="text" id="ans-10" style="margin:0;" placeholder="will hang out with ..."></div></div>';
-            body.innerHTML = html;
+        // Câu 9: Chặn tuyệt đối autofill & gợi ý
+        html += '<div class="q-box"><div class="q-text">9. It is a good idea for students to arrive at school on time.</div>' +
+                '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
+                '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Students should</span>' +
+                '<input type="text" id="ans-9" name="q9_' + Date.now() + '" readonly onfocus="this.removeAttribute(\'readonly\');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
+                '</div></div>';
 
-            timerId = setInterval(function() {
-                timeLeft--;
-                var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-                document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
-                if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
-            }, 1000);
-        })
-        .catch(function() {
-            alert("Lỗi kết nối mạng! Vui lòng kiểm tra đường truyền và bấm Bắt đầu lại.");
-            startBtn.disabled = false;
-            startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
-        });
-    }
+        // Câu 10: Chặn tuyệt đối autofill & gợi ý
+        html += '<div class="q-box"><div class="q-text">10. It is not good for children to eat too much sweet food at Tet.</div>' +
+                '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
+                '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Children shouldn\'t</span>' +
+                '<input type="text" id="ans-10" name="q10_' + Date.now() + '" readonly onfocus="this.removeAttribute(\'readonly\');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
+                '</div></div>';
+
+        body.innerHTML = html;
+
+        timerId = setInterval(function() {
+            timeLeft--;
+            var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+            document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+            if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
+        }, 1000);
+    })
+    .catch(function() {
+        alert("Lỗi kết nối mạng! Vui lòng kiểm tra đường truyền và bấm Bắt đầu lại.");
+        startBtn.disabled = false;
+        startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
+    });
+}
 
     function pick(qId, optIdx) {
         userChoices[qId] = optIdx;
@@ -298,7 +313,7 @@
             reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
             reviewHtml += '<div style="font-weight:600; color:#222;">' + q.q + '</div>';
             if (isRight) {
-                reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#137333; font-weight:bold;">' + pickedText + ' ✔ (+1.0đ)</span></div>';
+                reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#137333; font-weight:bold;">' + pickedText</span></div>';
             } else {
                 reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#d93025; font-weight:bold;">' + pickedText + ' ✘ (0đ)</span></div>';
             }
