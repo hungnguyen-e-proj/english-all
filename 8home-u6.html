@@ -6,7 +6,7 @@
     <title>ENGLISH 8 – UNIT 6 QUIZ (10.0 Points)</title>
     <link rel="icon" href="data:,">
     <style>
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: #f0f2f5; margin: 0; padding: 12px; display: flex; justify-content: center; }
         .card { background: #fff; width: 100%; max-width: 700px; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
         h1 { color: #1a73e8; font-size: 22px; text-align: center; margin-top: 0; }
@@ -75,7 +75,7 @@
 </div>
 
 <script>
-    var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxra-ZFzSlWCti-0UWkEQ96_zMAl2QkQzI_iOCPKvHCAN5sFbzniGgMmHH9mpXVr79q/exec";
+    var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMERcIXILsfIlm01kMj0z8BVapHGh7CdkKNyjVS3FXAYltqohqohqOo1THdzh5_C7sjgr/exec";
 
     // Tự động lấy tên file trên GitHub làm mã nhận diện riêng (VD: "..._8home_u6")
     var AUTO_PATH_ID = window.location.pathname
@@ -165,11 +165,11 @@
             .then(function(res) { return res.json(); })
             .then(function(data) {
                 if (data.error) {
-                    classSelect.innerHTML = '<option value="">❌ Lỗi: ' + data.error + '</option>';
+                    classSelect.innerHTML = `<option value="">❌ Lỗi: ${data.error}</option>`;
                     return;
                 }
                 STUDENT_DATA = data;
-                classSelect.innerHTML = '<option value="">-- Nhấn để chọn Lớp --</option>';
+                classSelect.innerHTML = `<option value="">-- Nhấn để chọn Lớp --</option>`;
                 for (var cls in STUDENT_DATA) {
                     // Chỉ hiển thị các lớp khối 8 (VD: 8A7, 8A8, 8A9...)
                     if (String(cls).trim().startsWith("8")) {
@@ -182,7 +182,7 @@
                 classSelect.disabled = false;
             })
             .catch(function() {
-                classSelect.innerHTML = '<option value="">❌ Không tải được danh sách (Kiểm tra mạng)</option>';
+                classSelect.innerHTML = `<option value="">❌ Không tải được danh sách (Kiểm tra mạng)</option>`;
             });
     }
 
@@ -192,12 +192,12 @@
         nameSelect.innerHTML = "";
         if (!selectedClass || !STUDENT_DATA[selectedClass]) {
             nameSelect.disabled = true;
-            nameSelect.innerHTML = '<option value="">-- Vui lòng chọn Lớp trước --</option>';
+            nameSelect.innerHTML = `<option value="">-- Vui lòng chọn Lớp trước --</option>`;
             return;
         }
 
         nameSelect.disabled = false;
-        nameSelect.innerHTML = '<option value="">-- Nhấn để chọn Họ và tên --</option>';
+        nameSelect.innerHTML = `<option value="">-- Nhấn để chọn Họ và tên --</option>`;
         var students = STUDENT_DATA[selectedClass];
         for (var i = 0; i < students.length; i++) {
             var opt = document.createElement("option");
@@ -215,103 +215,99 @@
         }
     };
 
-    var DANH_SACH_CAU_HOI = []; // Lưu đề thi động tải từ Sheets
-
-function startTest() {
-    var name = document.getElementById("st-name").value.trim();
-    var cls = document.getElementById("st-class").value.trim();
-    if (!name || !cls) {
-        alert("Vui lòng chọn đầy đủ Lớp và Họ tên!");
-        return;
-    }
-
-    var startBtn = document.getElementById("start-btn");
-    startBtn.disabled = true;
-    startBtn.innerText = "⏳ Đang kiểm tra & tải đề thi...";
-
-    fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-            action: "bat_dau",
-            name: name,
-            className: cls,
-            testId: TEST_ID
-        })
-    })
-    .then(function(res) { return res.json(); })
-    .then(function(result) {
-        if (result.status === "BLOCKED") {
-            alert(result.message);
-            startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
+    function startTest() {
+        var name = document.getElementById("st-name").value.trim();
+        var cls = document.getElementById("st-class").value.trim();
+        if (!name || !cls) {
+            alert("Vui lòng chọn đầy đủ Lớp và Họ tên!");
             return;
         }
-        if (result.status !== "ALLOWED") {
-            alert("Lỗi hệ thống: " + (result.message || "Vui lòng thử lại!"));
+
+        var startBtn = document.getElementById("start-btn");
+        startBtn.disabled = true;
+        startBtn.innerText = "⏳ Đang kiểm tra quyền làm bài...";
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "bat_dau",
+                name: name,
+                className: cls,
+                testId: TEST_ID
+            })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(result) {
+            if (result.status === "BLOCKED") {
+                alert(result.message);
+                startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
+                return;
+            }
+            if (result.status !== "ALLOWED") {
+                alert("Lỗi phản hồi từ hệ thống: " + (result.message || "Vui lòng thử lại!"));
+                startBtn.disabled = false;
+                startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
+                return;
+            }
+
+            // MỞ ĐỀ VÀ HIỂN THỊ CÂU HỎI
+            document.getElementById("login-screen").classList.add("hidden");
+            document.getElementById("test-screen").classList.remove("hidden");
+            document.getElementById("st-info").innerText = name + " (" + cls + ")";
+
+            var body = document.getElementById("quiz-body");
+            var html = "";
+            for (var i = 0; i < mcqs.length; i++) {
+                var item = mcqs[i];
+                if (item.part) {
+                    html += `<div class="sec-title">${item.part}</div>`;
+                }
+                html += `<div class="q-box"><div class="q-text">${item.q}</div>`;
+                for (var j = 0; j < item.opts.length; j++) {
+                    html += `<div class="opt" id="opt_${item.id}_${j}" onclick="pick(${item.id}, ${j})">${item.opts[j]}</div>`;
+                }
+                html += `</div>`;
+            }
+
+            html += `<div class="sec-title">II. Rewrite the following sentences without changing their original meanings (1.0 pt/each)</div>`;
+
+            // Câu 9: Dùng dấu huyền (`) nên KHÔNG BAO GIỜ bị lỗi dấu nháy đơn (')
+            html += `
+                <div class="q-box">
+                    <div class="q-text">9. Study hard or you won't pass the final exam.</div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+                        <span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ If</span>
+                        <input type="text" id="ans-9" name="q9_${Date.now()}" readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">
+                    </div>
+                </div>
+            `;
+
+            // Câu 10: Dùng dấu huyền (`) nên KHÔNG BAO GIỜ bị lỗi dấu nháy đơn (')
+            html += `
+                <div class="q-box">
+                    <div class="q-text">10. She will hang out with her friends unless it rains.</div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+                        <span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ She</span>
+                        <input type="text" id="ans-10" name="q10_${Date.now()}" readonly onfocus="this.removeAttribute('readonly');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">
+                    </div>
+                </div>
+            `;
+
+            body.innerHTML = html;
+
+            timerId = setInterval(function() {
+                timeLeft--;
+                var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+                document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+                if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
+            }, 1000);
+        })
+        .catch(function() {
+            alert("Lỗi kết nối mạng! Vui lòng kiểm tra đường truyền và bấm Bắt đầu lại.");
             startBtn.disabled = false;
             startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
-            return;
-        }
-
-        // Lưu bộ câu hỏi nhận được từ Google Sheets
-        DANH_SACH_CAU_HOI = result.questions || [];
-
-        // Cập nhật tiêu đề bài thi nếu giáo viên có nhập ở cột K
-        var titleEl = document.querySelector("#test-screen h2, #test-screen h3");
-        if (result.testTitle && titleEl) {
-            titleEl.innerText = result.testTitle;
-        }
-
-        // MỞ ĐỀ VÀ HIỂN THỊ CÂU HỎI ĐỘNG
-        document.getElementById("login-screen").classList.add("hidden");
-        document.getElementById("test-screen").classList.remove("hidden");
-        document.getElementById("st-info").innerText = name + " (" + cls + ")";
-
-        var body = document.getElementById("quiz-body");
-        var html = "";
-
-        for (var i = 0; i < DANH_SACH_CAU_HOI.length; i++) {
-            var item = DANH_SACH_CAU_HOI[i];
-            
-            if (item.part) {
-                html += '<div class="sec-title">' + item.part + '</div>';
-            }
-
-            html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
-
-            if (item.type === "TN") {
-                for (var j = 0; j < item.opts.length; j++) {
-                    html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
-                }
-            } else if (item.type === "TL") {
-                html += '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">';
-                if (item.prefix) {
-                    html += '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">' + item.prefix + '</span>';
-                }
-                html += '<input type="text" id="ans-' + item.id + '" name="q_' + item.id + '_' + Date.now() + '" ' +
-                        'readonly onfocus="this.removeAttribute(\'readonly\');" ' +
-                        'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ' +
-                        'style="margin:0;" placeholder="Nhập câu trả lời...">' +
-                        '</div>';
-            }
-            html += '</div>';
-        }
-
-        body.innerHTML = html;
-
-        timerId = setInterval(function() {
-            timeLeft--;
-            var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-            document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
-            if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
-        }, 1000);
-    })
-    .catch(function() {
-        alert("Lỗi kết nối mạng! Vui lòng kiểm tra đường truyền và bấm Bắt đầu lại.");
-        startBtn.disabled = false;
-        startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
-    });
-}
-
+        });
+    }
 
     function pick(qId, optIdx) {
         userChoices[qId] = optIdx;
@@ -322,161 +318,136 @@ function startTest() {
         document.getElementById("opt_" + qId + "_" + optIdx).classList.add("selected");
     }
 
-    function showDoneScreen(payload) {
-    document.getElementById("login-screen").classList.add("hidden");
-    document.getElementById("test-screen").classList.add("hidden");
-    document.getElementById("done-screen").classList.remove("hidden");
+    function showDoneScreen(data) {
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("test-screen").classList.add("hidden");
+        document.getElementById("done-screen").classList.remove("hidden");
+        document.getElementById("done-msg").innerHTML = `Học sinh: <strong>${data.name}</strong> – Lớp: <strong>${data.className}</strong>`;
+        document.getElementById("score-display").innerText = data.totalScore + " / 10.0 điểm";
+        document.getElementById("sub-score-display").innerHTML = `
+            • <strong>Trắc nghiệm (Câu 1–8):</strong> ${data.mcqScore} / 8.0đ<br>
+            • <strong>Tự luận (Câu 9–10):</strong> ${data.writtenScore} / 2.0đ (Câu 9: ${data.p9}đ | Câu 10: ${data.p10}đ)
+        `;
 
-    document.getElementById("res-name").innerText = payload.name + " (" + payload.className + ")";
-    document.getElementById("res-score").innerText = payload.totalScore + " / 10";
+        var reviewHtml = `<div style="font-weight:bold; color:#1a73e8; margin-bottom:10px; border-bottom:2px solid #e8f0fe; padding-bottom:6px;">I. CHI TIẾT PHẦN TRẮC NGHIỆM (CÂU 1–8):</div>`;
 
-    var reviewBox = document.getElementById("review-box");
-    if (!reviewBox) return;
+        var savedChoices = data.choices || {};
+        for (var i = 0; i < mcqs.length; i++) {
+            var q = mcqs[i];
+            var pickedIdx = savedChoices[q.id];
+            var isRight = (pickedIdx === q.ans);
+            var pickedText = (pickedIdx !== undefined && q.opts[pickedIdx]) ? q.opts[pickedIdx] : `<em>(Bỏ trống phần này)</em>`;
 
-    var qList = (DANH_SACH_CAU_HOI && DANH_SACH_CAU_HOI.length > 0)
-                ? DANH_SACH_CAU_HOI
-                : (payload.questions || []);
-
-    if (qList.length === 0) {
-        reviewBox.innerHTML = "<div style=\"padding:10px; color:#555;\">" + (payload.details || "") + "</div>";
-        return;
-    }
-
-    var choices = payload.choices || {};
-    var html = "<div style=\"font-weight:bold; margin-bottom:10px; color:#1a73e8;\">Chi tiết bài làm của em:</div>";
-
-    for (var i = 0; i < qList.length; i++) {
-        var item = qList[i];
-        var stt = i + 1;
-
-        if (item.part) {
-            html += "<div style=\"font-weight:bold; color:#0d47a1; margin-top:12px; margin-bottom:6px;\">" + item.part + "</div>";
-        }
-
-        if (item.type === "TN") {
-            var chosenIdx = choices[item.id];
-            var isCorrect = (chosenIdx === item.ans);
-            var chosenText = (chosenIdx !== undefined && item.opts[chosenIdx]) ? item.opts[chosenIdx] : "(Chưa chọn)";
-            var bg = isCorrect ? "#e6f4ea" : "#fce8e6";
-            var border = isCorrect ? "#34a853" : "#ea4335";
-            var icon = isCorrect ? "✅ Đúng" : "❌ Sai";
-
-            html += "<div style=\"background:" + bg + "; border-left:4px solid " + border + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
-                    "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
-                    "<div>Em chọn: <b>" + chosenText + "</b> — <span>" + icon + "</span></div>" +
-                    "</div>";
-        } else if (item.type === "TL") {
-            var inputEl = document.getElementById("ans-" + item.id);
-            var userText = inputEl ? inputEl.value.trim() : "";
-
-            // Nếu F5 tải lại từ localStorage thì lấy lại text đã lưu
-            if (!userText) {
-                if (i === qList.length - 2 && payload.q9) userText = payload.q9.replace(/\s*\[\d+(\.\d+)?đ\]$/, "");
-                if (i === qList.length - 1 && payload.q10) userText = payload.q10.replace(/\s*\[\d+(\.\d+)?đ\]$/, "");
+            reviewHtml += `<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">`;
+            reviewHtml += `<div style="font-weight:600; color:#222;">${q.q}</div>`;
+            if (isRight) {
+                reviewHtml += `<div style="margin-top:3px;">Em chọn: <span style="color:#137333; font-weight:bold;">${pickedText} ✔ (+1.0đ)</span></div>`;
+            } else {
+                reviewHtml += `<div style="margin-top:3px;">Em chọn: <span style="color:#d93025; font-weight:bold;">${pickedText} ✘ (0đ)</span></div>`;
             }
-
-            var cleanUser = normalize(userText);
-            var validList = (item.validAnswers || []).map(normalize);
-            var isCorrectTL = (cleanUser !== "" && validList.indexOf(cleanUser) !== -1);
-
-            var bgTL = isCorrectTL ? "#e6f4ea" : "#fce8e6";
-            var borderTL = isCorrectTL ? "#34a853" : "#ea4335";
-            var iconTL = isCorrectTL ? "✅ Đúng (+" + item.point + "đ)" : "❌ Chưa chính xác (0đ)";
-
-            html += "<div style=\"background:" + bgTL + "; border-left:4px solid " + borderTL + "; padding:10px; margin-bottom:8px; border-radius:6px;\">" +
-                    "<div style=\"font-weight:600; margin-bottom:4px;\">" + item.q + "</div>" +
-                    "<div>Em viết: <b>" + (item.prefix ? item.prefix + " " : "") + (userText || "(Trống)") + "</b> — <span>" + iconTL + "</span></div>" +
-                    "</div>";
+            reviewHtml += `</div>`;
         }
+
+        reviewHtml += `<div style="font-weight:bold; color:#1a73e8; margin:14px 0 10px 0; border-bottom:2px solid #e8f0fe; padding-bottom:6px;">II. CHI TIẾT PHẦN TỰ LUẬN (CÂU 9–10):</div>`;
+
+        var isQ9Right = parseFloat(data.p9) > 0;
+        var isQ10Right = parseFloat(data.p10) > 0;
+        var raw9 = (data.q9 || "(Trống)").replace(/\s*\[.*?\]$/, "").replace(/^if\s+/i, "");
+        var raw10 = (data.q10 || "(Trống)").replace(/\s*\[.*?\]$/, "").replace(/^she\s+/i, "");
+
+        var status9 = isQ9Right
+            ? `<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>`
+            : `<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>`;
+
+        var status10 = isQ10Right
+            ? `<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>`
+            : `<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>`;
+
+        reviewHtml += `
+            <div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">
+                <div><strong>Câu 9:</strong> Study hard or you won't pass the final exam.</div>
+                <div>Bài làm của em: <em>If ${raw9}</em> — ${status9}</div>
+            </div>
+            <div>
+                <div><strong>Câu 10:</strong> She will hang out with her friends unless it rains.</div>
+                <div>Bài làm của em: <em>She ${raw10}</em> — ${status10}</div>
+            </div>
+        `;
+
+        document.getElementById("written-review").innerHTML = reviewHtml;
     }
-
-    reviewBox.innerHTML = html;
-}
-
 
     function submitTest(isAuto) {
-    clearInterval(timerId);
-    var btn = document.getElementById("submit-btn");
-    btn.disabled = true;
-    btn.innerText = "⏳ Đang chấm điểm & gửi kết quả...";
+        clearInterval(timerId);
+        var btn = document.getElementById("submit-btn");
+        btn.disabled = true;
+        btn.innerText = "⏳ Đang chấm điểm & gửi kết quả...";
 
-    var mcqScore = 0;
-    var writtenScore = 0;
-    var detailList = [];
-    var letters = ["A", "B", "C", "D"];
-    var writtenResults = []; // Lưu kết quả từng câu tự luận
-
-    for (var i = 0; i < DANH_SACH_CAU_HOI.length; i++) {
-        var item = DANH_SACH_CAU_HOI[i];
-        var sttCau = i + 1;
-
-        if (item.type === "TN") {
-            var chosen = userChoices[item.id];
-            if (chosen === item.ans) {
-                mcqScore += item.point;
-            }
-            detailList.push("Q" + sttCau + ":" + (chosen !== undefined ? letters[chosen] : "Trống"));
-        } else if (item.type === "TL") {
-            var inputEl = document.getElementById("ans-" + item.id);
-            var rawText = inputEl ? inputEl.value.trim() : "";
-            var cleanUser = normalize(rawText);
-            var validList = (item.validAnswers || []).map(normalize);
-
-            var pt = (cleanUser !== "" && validList.indexOf(cleanUser) !== -1) ? item.point : 0.0;
-            writtenScore += pt;
-
-            var summaryText = (rawText || "(Trống)") + " [" + pt + "đ]";
-            writtenResults.push({
-                point: pt,
-                text: summaryText
-            });
-            detailList.push("Q" + sttCau + ":" + summaryText);
+        var correctMcq = 0;
+        var detailList = [];
+        var letters = ["A", "B", "C", "D"];
+        for (var i = 0; i < mcqs.length; i++) {
+            var q = mcqs[i];
+            var chosen = userChoices[q.id];
+            if (chosen === q.ans) correctMcq++;
+            detailList.push("Q" + q.id + ":" + (chosen !== undefined ? letters[chosen] : "Trống"));
         }
+
+        var q9Text = document.getElementById("ans-9").value.trim();
+        var q10Text = document.getElementById("ans-10").value.trim();
+        var wRes = gradeWritten(q9Text, q10Text);
+        var finalTotal = (correctMcq + wRes.totalWritten).toFixed(1);
+
+        var payload = {
+            action: "nop_bai",
+            testId: TEST_ID,
+            name: document.getElementById("st-name").value.trim(),
+            className: document.getElementById("st-class").value.trim(),
+            totalScore: finalTotal,
+            mcqScore: correctMcq.toFixed(1),
+            writtenScore: wRes.totalWritten.toFixed(1),
+            p9: wRes.p9.toFixed(1),
+            p10: wRes.p10.toFixed(1),
+            q9: (q9Text || "(Trống)") + " [" + wRes.p9 + "đ]",
+            q10: (q10Text || "(Trống)") + " [" + wRes.p10 + "đ]",
+            details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", "),
+            choices: userChoices
+        };
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify(payload)
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(result) {
+            if (result.status === "success") {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                showDoneScreen(payload);
+            } else {
+                throw new Error("Lưu điểm thất bại");
+            }
+        })
+        .catch(function() {
+            alert("Lỗi kết nối mạng khi gửi điểm! Em đừng thoát trang, hãy kiểm tra lại mạng và bấm nút NỘP BÀI lại nhé.");
+            btn.disabled = false;
+            btn.innerText = "NỘP BÀI & GỬI ĐIỂM ✔";
+        });
     }
 
-    var finalTotal = (mcqScore + writtenScore).toFixed(1);
+    // NÚT BÍ MẬT MỞ KHÓA DÀNH CHO GIÁO VIÊN (NHẤN NHANH 3 LẦN VÀO 🔒)
+    var gvClickCount = 0;
+    var gvClickTimer = null;
 
-    // Map 2 câu tự luận đầu tiên vào cột F (q9) và cột G (q10) của bảng điểm
-    var w1 = writtenResults[0] || { point: 0, text: "" };
-    var w2 = writtenResults[1] || { point: 0, text: "" };
+    function demLanBamGV() {
+        gvClickCount++;
+        clearTimeout(gvClickTimer);
+        gvClickTimer = setTimeout(function() { gvClickCount = 0; }, 1500);
 
-    var payload = {
-        action: "nop_bai",
-        testId: TEST_ID,
-        name: document.getElementById("st-name").value.trim(),
-        className: document.getElementById("st-class").value.trim(),
-        totalScore: finalTotal,
-        mcqScore: mcqScore.toFixed(1),
-        writtenScore: writtenScore.toFixed(1),
-        p9: w1.point.toFixed(1),
-        p10: w2.point.toFixed(1),
-        q9: w1.text,
-        q10: w2.text,
-        details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", "),
-        choices: userChoices,
-        questions: DANH_SACH_CAU_HOI
-    };
-
-    fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-    })
-    .then(function(res) { return res.json(); })
-    .then(function(result) {
-        if (result.status === "success") {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            showDoneScreen(payload);
-        } else {
-            throw new Error("Lưu điểm thất bại");
+        if (gvClickCount >= 3) {
+            gvClickCount = 0;
+            moKhoaChoHocSinh();
         }
-    })
-    .catch(function() {
-        alert("Lỗi kết nối mạng khi gửi điểm! Em đừng thoát trang, hãy kiểm tra lại mạng và bấm nút NỘP BÀI lại nhé.");
-        btn.disabled = false;
-        btn.innerText = "NỘP BÀI & GỬI ĐIỂM ✔";
-    });
-}
-
+    }
 
     function moKhoaChoHocSinh() {
         var pass = prompt("🔑 FOR TEACHER:
