@@ -374,76 +374,88 @@ function startTest() {
     }
 
     function submitTest(isAuto) {
-        clearInterval(timerId);
-        var btn = document.getElementById("submit-btn");
-        btn.disabled = true;
-        btn.innerText = "⏳ Đang chấm điểm & gửi kết quả...";
+    clearInterval(timerId);
+    var btn = document.getElementById("submit-btn");
+    btn.disabled = true;
+    btn.innerText = "⏳ Đang chấm điểm & gửi kết quả...";
 
-        var correctMcq = 0;
-        var detailList = [];
-        var letters = ["A", "B", "C", "D"];
-        for (var i = 0; i < mcqs.length; i++) {
-            var q = mcqs[i];
-            var chosen = userChoices[q.id];
-            if (chosen === q.ans) correctMcq++;
-            detailList.push("Q" + q.id + ":" + (chosen !== undefined ? letters[chosen] : "Trống"));
-        }
+    var mcqScore = 0;
+    var writtenScore = 0;
+    var detailList = [];
+    var letters = ["A", "B", "C", "D"];
+    var writtenResults = []; // Lưu kết quả từng câu tự luận
 
-        var q9Text = document.getElementById("ans-9").value.trim();
-        var q10Text = document.getElementById("ans-10").value.trim();
-        var wRes = gradeWritten(q9Text, q10Text);
-        var finalTotal = (correctMcq + wRes.totalWritten).toFixed(1);
+    for (var i = 0; i < DANH_SACH_CAU_HOI.length; i++) {
+        var item = DANH_SACH_CAU_HOI[i];
+        var sttCau = i + 1;
 
-        var payload = {
-            action: "nop_bai",
-            testId: TEST_ID,
-            name: document.getElementById("st-name").value.trim(),
-            className: document.getElementById("st-class").value.trim(),
-            totalScore: finalTotal,
-            mcqScore: correctMcq.toFixed(1),
-            writtenScore: wRes.totalWritten.toFixed(1),
-            p9: wRes.p9.toFixed(1),
-            p10: wRes.p10.toFixed(1),
-            q9: (q9Text || "(Trống)") + " [" + wRes.p9 + "đ]",
-            q10: (q10Text || "(Trống)") + " [" + wRes.p10 + "đ]",
-            details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", "),
-            choices: userChoices
-        };
-
-        fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            body: JSON.stringify(payload)
-        })
-        .then(function(res) { return res.json(); })
-        .then(function(result) {
-            if (result.status === "success") {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-                showDoneScreen(payload);
-            } else {
-                throw new Error("Lưu điểm thất bại");
+        if (item.type === "TN") {
+            var chosen = userChoices[item.id];
+            if (chosen === item.ans) {
+                mcqScore += item.point;
             }
-        })
-        .catch(function() {
-            alert("Lỗi kết nối mạng khi gửi điểm! Em đừng thoát trang, hãy kiểm tra lại mạng và bấm nút NỘP BÀI lại nhé.");
-            btn.disabled = false;
-            btn.innerText = "NỘP BÀI & GỬI ĐIỂM ✔";
-        });
-    }
+            detailList.push("Q" + sttCau + ":" + (chosen !== undefined ? letters[chosen] : "Trống"));
+        } else if (item.type === "TL") {
+            var inputEl = document.getElementById("ans-" + item.id);
+            var rawText = inputEl ? inputEl.value.trim() : "";
+            var cleanUser = normalize(rawText);
+            var validList = (item.validAnswers || []).map(normalize);
 
-    // NÚT BÍ MẬT MỞ KHÓA DÀNH CHO GIÁO VIÊN (NHẤN NHANH 3 LẦN VÀO 🔒)
-    var gvClickCount = 0;
-    var gvClickTimer = null;
+            var pt = (cleanUser !== "" && validList.indexOf(cleanUser) !== -1) ? item.point : 0.0;
+            writtenScore += pt;
 
-    function demLanBamGV() {
-        gvClickCount++;
-        clearTimeout(gvClickTimer);
-        gvClickTimer = setTimeout(function() { gvClickCount = 0; }, 1500);
-
-        if (gvClickCount >= 3) {
-            gvClickCount = 0;
-            moKhoaChoHocSinh();
+            var summaryText = (rawText || "(Trống)") + " [" + pt + "đ]";
+            writtenResults.push({
+                point: pt,
+                text: summaryText
+            });
+            detailList.push("Q" + sttCau + ":" + summaryText);
         }
     }
+
+    var finalTotal = (mcqScore + writtenScore).toFixed(1);
+
+    // Map 2 câu tự luận đầu tiên vào cột F (q9) và cột G (q10) của bảng điểm
+    var w1 = writtenResults[0] || { point: 0, text: "" };
+    var w2 = writtenResults[1] || { point: 0, text: "" };
+
+    var payload = {
+        action: "nop_bai",
+        testId: TEST_ID,
+        name: document.getElementById("st-name").value.trim(),
+        className: document.getElementById("st-class").value.trim(),
+        totalScore: finalTotal,
+        mcqScore: mcqScore.toFixed(1),
+        writtenScore: writtenScore.toFixed(1),
+        p9: w1.point.toFixed(1),
+        p10: w2.point.toFixed(1),
+        q9: w1.text,
+        q10: w2.text,
+        details: "TỔNG: " + finalTotal + "/10 | " + detailList.join(", "),
+        choices: userChoices,
+        questions: DANH_SACH_CAU_HOI
+    };
+
+    fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(result) {
+        if (result.status === "success") {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            showDoneScreen(payload);
+        } else {
+            throw new Error("Lưu điểm thất bại");
+        }
+    })
+    .catch(function() {
+        alert("Lỗi kết nối mạng khi gửi điểm! Em đừng thoát trang, hãy kiểm tra lại mạng và bấm nút NỘP BÀI lại nhé.");
+        btn.disabled = false;
+        btn.innerText = "NỘP BÀI & GỬI ĐIỂM ✔";
+    });
+}
+
 
     function moKhoaChoHocSinh() {
         var pass = prompt("🔑 FOR TEACHER:
