@@ -335,7 +335,7 @@
             var q = mcqs[i];
             var pickedIdx = savedChoices[q.id];
             var isRight = (pickedIdx === q.ans);
-            var pickedText = (pickedIdx !== undefined && q.opts[pickedIdx]) ? q.opts[pickedIdx] : "<em>(Bỏ trống phần này)</em>";
+            var pickedText = (pickedIdx !== undefined && q.opts[pickedIdx]) ? q.opts[pickedIdx] : "<em>(Trống)</em>";
 
             reviewHtml += "<div style='margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;'>";
             reviewHtml += "<div style='font-weight:600; color:#222;'>" + q.q + "</div>";
@@ -365,7 +365,7 @@
             : "<span style='color:#d93025; font-weight:bold;'>✘ Chưa chính xác (0đ)</span>";
 
         reviewHtml += "<div style='margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;'>" +
-                      "<div><strong>Câu 9:</strong> Study hard or you won't pass the final exam.</div>" +
+                      "<div><strong>Câu 9:</strong> Study hard or you won\'t pass the final exam.</div>" +
                       "<div>Bài làm của em: <em>If " + raw9 + "</em> — " + status9 + "</div>" +
                       "</div>";
 
