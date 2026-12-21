@@ -299,7 +299,7 @@
         document.getElementById("opt_" + qId + "_" + optIdx).classList.add("selected");
     }
 
-    function showDoneScreen(data) {
+        function showDoneScreen(data) {
         document.getElementById("login-screen").classList.add("hidden");
         document.getElementById("test-screen").classList.add("hidden");
         document.getElementById("done-screen").classList.remove("hidden");
@@ -317,7 +317,6 @@
             var pickedIdx = savedChoices[q.id];
             var isRight = (pickedIdx === q.ans);
             var pickedText = (pickedIdx !== undefined && q.opts[pickedIdx]) ? q.opts[pickedIdx] : "<em>(Bỏ trống)</em>";
-            var correctText = q.opts[q.ans];
 
             reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
             reviewHtml += '<div style="font-weight:600; color:#222;">' + q.q + '</div>';
@@ -325,7 +324,6 @@
                 reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#137333; font-weight:bold;">' + pickedText + ' ✔ (+1.0đ)</span></div>';
             } else {
                 reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#d93025; font-weight:bold;">' + pickedText + ' ✘ (0đ)</span></div>';
-                reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:5px 8px; border-radius:5px; margin-top:4px; font-size:14px;">💡 <strong>Đáp án đúng:</strong> ' + correctText + '</div>';
             }
             reviewHtml += '</div>';
         }
@@ -340,17 +338,14 @@
         reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
         reviewHtml += '<div><strong>Câu 9:</strong> It is a good idea for students to arrive at school on time.</div>';
         reviewHtml += '<div>Bài làm của em: <em>Students should ' + raw9 + '</em> — ' + (isQ9Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
-        reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án chuẩn:</strong> Students should <b>arrive at school on time.</b></div>';
         reviewHtml += '</div>';
 
         reviewHtml += '<div>';
         reviewHtml += '<div><strong>Câu 10:</strong> It is not good for children to eat too much sweet food at Tet.</div>';
         reviewHtml += '<div>Bài làm của em: <em>Children shouldn\'t ' + raw10 + '</em> — ' + (isQ10Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
-        reviewHtml += '<div style="background:#e6f4ea; color:#137333; padding:8px 10px; border-radius:6px; margin-top:6px; font-size:14px;">💡 <strong>Đáp án chuẩn:</strong> Children shouldn\'t <b>eat too much sweet food at Tet.</b></div>';
         reviewHtml += '</div>';
 
         document.getElementById("written-review").innerHTML = reviewHtml;
-
     }
 
     function submitTest(isAuto) {
