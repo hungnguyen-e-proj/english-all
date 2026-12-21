@@ -341,9 +341,11 @@
 
         var isQ9Right = parseFloat(data.p9) > 0;
         var isQ10Right = parseFloat(data.p10) > 0;
-        var raw9 = (data.q9 || "(Trống)").replace(/\s*\[.*?\]$/, "").replace(/^if\s+/i, "");
-        var raw10 = (data.q10 || "(Trống)").replace(/\s*\[.*?\]$/, "").replace(/^she\s+/i, "");
-
+        var raw9 = (data.q9 || "(Trống)").split("[")[0].trim();
+        var raw10 = (data.q10 || "(Trống)").split("[")[0].trim();
+        if (raw9.toLowerCase().indexOf("if ") === 0) raw9 = raw9.substring(3).trim();
+        if (raw10.toLowerCase().indexOf("she ") === 0) raw10 = raw10.substring(4).trim();
+        
         reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
         reviewHtml += '<div><strong>Câu 9:</strong> Study hard or you won't pass the final exam.</div>';
         reviewHtml += '<div>Bài làm của em: <em>If ' + raw9 + '</em> — ' + (isQ9Right ? '<span style="color:#137333; font-weight:bold;">✔ Đúng (+1.0đ)</span>' : '<span style="color:#d93025; font-weight:bold;">✘ Chưa chính xác (0đ)</span>') + '</div>';
