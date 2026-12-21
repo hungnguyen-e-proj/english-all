@@ -45,7 +45,7 @@
 
         <button class="btn" id="start-btn" onclick="startTest()">BẮT ĐẦU LÀM BÀI</button>
         <div style="text-align: right; margin-top: 12px;">
-            <span onclick="demLanBamGV()" style="cursor:default; opacity:0.2; font-size:16px; user-select:none>🔒</span>
+            <span onclick="demLanBamGV()" style="cursor:default; opacity:0.2; font-size:16px; user-select:none>"🔒</span>
         </div>
     </div>
 
@@ -68,7 +68,7 @@
         <div id="written-review" style="text-align:left; background:#fff; border:1.5px solid #e0e0e0; border-radius:8px; padding:14px; margin-bottom:15px; font-size:15px; line-height:1.5;"></div>
         <p style="color:#d93025; font-size:14px;">
             Hệ thống đã ghi nhận kết quả lên bảng điểm của Giáo viên và khóa lượt làm bài của em.
-            <span ondbclick="demLanBamGV()" style="cursor:default; opacity:0.2; font-size:16px; user-select:none>🔒</span>
+            <span ondbclick="demLanBamGV()" style="cursor:default; opacity:0.2; font-size:16px; user-select:none>"🔒</span>
         </p>
     </div>
 </div>
@@ -242,25 +242,24 @@
         for (var i = 0; i < mcqs.length; i++) {
             var item = mcqs[i];
             if (item.part) html += '<div class="sec-title">' + item.part + '</div>';
-            html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
+        html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
             for (var j = 0; j < item.opts.length; j++) {
-                html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
+        html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
             }
-            html += '</div>';
+        html += '</div>';
         }
 
-        // Đã xóa dòng tiêu đề Phần II bị trùng lặp ở đây
         html += '<div class="sec-title">II. Rewrite the following sentences without changing their original meanings (1.0 pt/each)</div>';
 
         // Câu 9: Chặn tuyệt đối autofill & gợi ý
-        html += '<div class="q-box"><div class="q-text">9. It is a good idea for students to arrive at school on time.</div>' +
+        html += '<div class="q-box"><div class="q-text">9. Study hard or you won't pass the final exam.</div>' +
                 '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
                 '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Students should</span>' +
                 '<input type="text" id="ans-9" name="q9_' + Date.now() + '" readonly onfocus="this.removeAttribute(\'readonly\');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
                 '</div></div>';
 
         // Câu 10: Chặn tuyệt đối autofill & gợi ý
-        html += '<div class="q-box"><div class="q-text">10. It is not good for children to eat too much sweet food at Tet.</div>' +
+        html += '<div class="q-box"><div class="q-text">10. She will hang out with her friends unless it rains.</div>' +
                 '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
                 '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ Children shouldn\'t</span>' +
                 '<input type="text" id="ans-10" name="q10_' + Date.now() + '" readonly onfocus="this.removeAttribute(\'readonly\');" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
@@ -291,7 +290,7 @@
         document.getElementById("opt_" + qId + "_" + optIdx).classList.add("selected");
     }
 
-    function showDoneScreen(data) {
+  function showDoneScreen(data) {
         document.getElementById("login-screen").classList.add("hidden");
         document.getElementById("test-screen").classList.add("hidden");
         document.getElementById("done-screen").classList.remove("hidden");
@@ -308,14 +307,14 @@
             var q = mcqs[i];
             var pickedIdx = savedChoices[q.id];
             var isRight = (pickedIdx === q.ans);
-            var pickedText = (pickedIdx !== undefined && q.opts[pickedIdx]) ? q.opts[pickedIdx] : "<em>(Bỏ trống)</em>";
+            var pickedText = (pickedIdx !== undefined && q.opts[pickedIdx]) ? q.opts[pickedIdx] : "<em>(Bỏ trống phần này)</em>";
 
             reviewHtml += '<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #ddd;">';
             reviewHtml += '<div style="font-weight:600; color:#222;">' + q.q + '</div>';
             if (isRight) {
-                reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#137333; font-weight:bold;">' + pickedText</span></div>';
+            reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#137333; font-weight:bold;">' + pickedText + ' ✔ (+1.0đ)</span></div>';
             } else {
-                reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#d93025; font-weight:bold;">' + pickedText + ' ✘ (0đ)</span></div>';
+            reviewHtml += '<div style="margin-top:3px;">Em chọn: <span style="color:#d93025; font-weight:bold;">' + pickedText + ' ✘ (0đ)</span></div>';
             }
             reviewHtml += '</div>';
         }
