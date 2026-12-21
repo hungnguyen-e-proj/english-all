@@ -215,89 +215,103 @@
         }
     };
 
-    function startTest() {
-        var name = document.getElementById("st-name").value.trim();
-        var cls = document.getElementById("st-class").value.trim();
-        if (!name || !cls) {
-            alert("Vui lòng chọn đầy đủ Lớp và Họ tên!");
+    var DANH_SACH_CAU_HOI = []; // Lưu đề thi động tải từ Sheets
+
+function startTest() {
+    var name = document.getElementById("st-name").value.trim();
+    var cls = document.getElementById("st-class").value.trim();
+    if (!name || !cls) {
+        alert("Vui lòng chọn đầy đủ Lớp và Họ tên!");
+        return;
+    }
+
+    var startBtn = document.getElementById("start-btn");
+    startBtn.disabled = true;
+    startBtn.innerText = "⏳ Đang kiểm tra & tải đề thi...";
+
+    fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+            action: "bat_dau",
+            name: name,
+            className: cls,
+            testId: TEST_ID
+        })
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(result) {
+        if (result.status === "BLOCKED") {
+            alert(result.message);
+            startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
+            return;
+        }
+        if (result.status !== "ALLOWED") {
+            alert("Lỗi hệ thống: " + (result.message || "Vui lòng thử lại!"));
+            startBtn.disabled = false;
+            startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
             return;
         }
 
-        var startBtn = document.getElementById("start-btn");
-        startBtn.disabled = true;
-        startBtn.innerText = "⏳ Đang kiểm tra quyền làm bài...";
+        // Lưu bộ câu hỏi nhận được từ Google Sheets
+        DANH_SACH_CAU_HOI = result.questions || [];
 
-        fetch(GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            body: JSON.stringify({
-                action: "bat_dau",
-                name: name,
-                className: cls,
-                testId: TEST_ID
-            })
-        })
-        .then(function(res) { return res.json(); })
-        .then(function(result) {
-            if (result.status === "BLOCKED") {
-                alert(result.message);
-                startBtn.innerText = "🚫 ĐÃ KHÓA LƯỢT LÀM BÀI";
-                return;
-            }
-            if (result.status !== "ALLOWED") {
-                alert("Lỗi phản hồi từ hệ thống: " + (result.message || "Vui lòng thử lại!"));
-                startBtn.disabled = false;
-                startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
-                return;
+        // Cập nhật tiêu đề bài thi nếu giáo viên có nhập ở cột K
+        var titleEl = document.querySelector("#test-screen h2, #test-screen h3");
+        if (result.testTitle && titleEl) {
+            titleEl.innerText = result.testTitle;
+        }
+
+        // MỞ ĐỀ VÀ HIỂN THỊ CÂU HỎI ĐỘNG
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("test-screen").classList.remove("hidden");
+        document.getElementById("st-info").innerText = name + " (" + cls + ")";
+
+        var body = document.getElementById("quiz-body");
+        var html = "";
+
+        for (var i = 0; i < DANH_SACH_CAU_HOI.length; i++) {
+            var item = DANH_SACH_CAU_HOI[i];
+            
+            if (item.part) {
+                html += '<div class="sec-title">' + item.part + '</div>';
             }
 
-            // MỞ ĐỀ VÀ HIỂN THỊ CÂU HỎI
-            document.getElementById("login-screen").classList.add("hidden");
-            document.getElementById("test-screen").classList.remove("hidden");
-            document.getElementById("st-info").innerText = name + " (" + cls + ")";
+            html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
 
-            var body = document.getElementById("quiz-body");
-            var html = "";
-            for (var i = 0; i < mcqs.length; i++) {
-                var item = mcqs[i];
-                if (item.part) html += '<div class="sec-title">' + item.part + '</div>';
-                html += '<div class="q-box"><div class="q-text">' + item.q + '</div>';
+            if (item.type === "TN") {
                 for (var j = 0; j < item.opts.length; j++) {
                     html += '<div class="opt" id="opt_' + item.id + '_' + j + '" onclick="pick(' + item.id + ',' + j + ')">' + item.opts[j] + '</div>';
                 }
-                html += '</div>';
+            } else if (item.type === "TL") {
+                html += '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">';
+                if (item.prefix) {
+                    html += '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">' + item.prefix + '</span>';
+                }
+                html += '<input type="text" id="ans-' + item.id + '" name="q_' + item.id + '_' + Date.now() + '" ' +
+                        'readonly onfocus="this.removeAttribute(\'readonly\');" ' +
+                        'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ' +
+                        'style="margin:0;" placeholder="Nhập câu trả lời...">' +
+                        '</div>';
             }
+            html += '</div>';
+        }
 
-            html += '<div class="sec-title">II. Rewrite the following sentences without changing their original meanings (1.0 pt/each)</div>';
+        body.innerHTML = html;
 
-            // Câu 9: Đề lớp 8 - Unit 6
-            html += '<div class="q-box"><div class="q-text">9. Study hard or you won\'t pass the final exam.</div>' +
-                    '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
-                    '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ If</span>' +
-                    '<input type="text" id="ans-9" name="q9_' + Date.now() + ' "readonly onfocus="this.removeAttribute(\'readonly'\);" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
-                    '</div></div>';
+        timerId = setInterval(function() {
+            timeLeft--;
+            var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+            document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+            if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
+        }, 1000);
+    })
+    .catch(function() {
+        alert("Lỗi kết nối mạng! Vui lòng kiểm tra đường truyền và bấm Bắt đầu lại.");
+        startBtn.disabled = false;
+        startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
+    });
+}
 
-            // Câu 10: Đề lớp 8 - Unit 6
-            html += '<div class="q-box"><div class="q-text">10. She will hang out with her friends unless it rains.</div>' +
-                    '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
-                    '<span style="font-weight:bold; font-size:16px; color:#1a73e8; white-space:nowrap;">→ She</span>' +
-                    '<input type="text" id="ans-10" name="q10_' + Date.now() + '" readonly onfocus="this.removeAttribute(\'readonly'\);" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin:0;" placeholder="Nhập phần còn lại của câu...">' +
-                    '</div></div>';
-
-            body.innerHTML = html;
-
-            timerId = setInterval(function() {
-                timeLeft--;
-                var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-                document.getElementById("timer").innerText = "⏱ " + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
-                if (timeLeft <= 0) { clearInterval(timerId); submitTest(true); }
-            }, 1000);
-        })
-        .catch(function() {
-            alert("Lỗi kết nối mạng! Vui lòng kiểm tra đường truyền và bấm Bắt đầu lại.");
-            startBtn.disabled = false;
-            startBtn.innerText = "BẮT ĐẦU LÀM BÀI";
-        });
-    }
 
     function pick(qId, optIdx) {
         userChoices[qId] = optIdx;
