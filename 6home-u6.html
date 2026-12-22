@@ -74,8 +74,8 @@
 <script>
     var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxra-ZFzSlWCti-0UWkEQ96_zMAl2QkQzI_iOCPKvHCAN5sFbzniGgMmHH9mpXVr79q/exec";
 
-    var AUTO_PATH_ID = window.location.pathname
-        .replace(/^\/|\/$/g, "")
+        var fileName = window.location.pathname.split("/").pop() || "6home_u6";
+    var AUTO_PATH_ID = fileName
         .replace(/\.html$/i, "")
         .replace(/[^a-zA-Z0-9]/g, "_") || "6home_u6";
 
